@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ziesocial/core/constants.dart';
+import 'package:ziesocial/core/notification_router.dart';
 import 'package:ziesocial/core/notifications_service.dart';
 import 'package:ziesocial/view/create_post_view.dart';
 import 'package:ziesocial/view/inbox_view.dart';
@@ -50,6 +51,7 @@ class _HomeViewState extends State<HomeView> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadPosts();
+      NotificationRouter.instance.consumePendingIfReady();
     });
   }
 
@@ -69,6 +71,7 @@ class _HomeViewState extends State<HomeView> {
     final user = context.read<LoginViewModel>().user;
     final userId = user != null ? int.tryParse(user.id) : null;
     NotificationService.instance.clearTokenFromServer(userId);
+    NotificationRouter.instance.clearPending();
     context.read<ChatViewModel>().disconnectPusher();
     context.read<ProfileViewModel>().reset();
     context.read<LoginViewModel>().logout();
@@ -461,7 +464,7 @@ class _HomeViewState extends State<HomeView> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: postViewModel.posts.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 24),
+                      separatorBuilder: (_, _) => const SizedBox(height: 24),
                       itemBuilder: (context, index) {
                         final post = postViewModel.posts[index];
                         return PostCard(key: ValueKey(post.id), post: post);
@@ -531,7 +534,7 @@ class _HomeViewState extends State<HomeView> {
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: likedPosts.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 24),
+              separatorBuilder: (_, _) => const SizedBox(height: 24),
               itemBuilder: (context, index) {
                 final post = likedPosts[index];
                 return PostCard(

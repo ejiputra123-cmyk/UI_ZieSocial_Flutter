@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
+import 'package:ziesocial/core/notifications_service.dart';
 import 'package:ziesocial/viewmodel/chat_viewmodel.dart';
 import 'package:ziesocial/viewmodel/login_viewmodel.dart';
 import 'package:ziesocial/widget/typing_indicator_bubble.dart';
@@ -33,6 +34,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
   @override
   void initState() {
     super.initState();
+    NotificationService.instance.setActiveChatTarget(widget.targetUserId);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final user = context.read<LoginViewModel>().user;
@@ -79,6 +81,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
   @override
   void dispose() {
     _pollingTimer?.cancel();
+    NotificationService.instance.setActiveChatTarget(null);
     if (currentUserId != null) {
       _chatViewModel?.stopTyping(
         senderId: currentUserId!,

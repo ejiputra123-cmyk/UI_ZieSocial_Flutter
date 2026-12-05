@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ziesocial/core/network.dart';
+import 'package:ziesocial/core/notification_router.dart';
 import 'package:ziesocial/core/notifications_service.dart';
 import 'package:ziesocial/view/launch_view.dart';
 import 'package:ziesocial/viewmodel/chat_viewmodel.dart';
@@ -20,6 +21,8 @@ Future<void> main() async {
   try {
     await Firebase.initializeApp();
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    NotificationService.instance.onNotificationTap =
+        NotificationRouter.instance.handleRawPayload;
     // Non-blocking agar launch animation tampil di frame pertama tanpa tertahan izin notifikasi
     unawaited(NotificationService.instance.initialize());
   } catch (e) {
@@ -51,6 +54,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'ZieSocial',
+      navigatorKey: NotificationRouter.instance.navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         scaffoldBackgroundColor: const Color(0xFFFCF9F8),
