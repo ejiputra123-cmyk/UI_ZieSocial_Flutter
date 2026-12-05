@@ -4,9 +4,9 @@ import 'package:ziesocial/core/constants.dart';
 class PostModel {
   final int id;
   final int userId;
-  final String username;
-  final String userAvatar;
-  final String location;
+  String username;
+  String userAvatar;
+  String location;
   String imageUrl;
   int likesCount;
   int commentsCount;

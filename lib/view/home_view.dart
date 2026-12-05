@@ -43,9 +43,6 @@ class _HomeViewState extends State<HomeView> {
   static const String _brandLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrAfMs2ItwwCkd5S8GKnTKuYjyXKj8uj6XczHo5Kkahl1P0R2pCUqhdIyBuBiUKT0MAjFiZVsByNRJTFtlf7FuouANoUWjcAeNwiF9hxaWgN-0B81jMz39JlOwWlxmNMUSmZsj1llNc0BrxSoFljE0s7zrcnmc9D9QNWoNVIcmcTMssBiMeN3cg27oQvhb4wKfEzKaWwoH-z6RCVc3_5Win7EN8-OpOoPS5z6Ld-Iy7wmg';
 
-  static const String _defaultProfileAvatar =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBxJLFqSFUQj1bZ0wCvVpASe4ch76eoFLhUnXZ9Rr2lEYnpQOD_B7vrMH755u2OYfUK6J6d1u_HGAO74JP5v7FBq-NhO_MpVJGAGWuFZXIh-FLlA5n2HUVG8WzLDc8UFfs3tW0e-TFZiF5ffJ2wAf8wX_Cn1-5jxQuVyjEfxYRYdOULwis2IaVlZE-yVoQ_hFH-NHYc4R6hHYBoDVwjliNFscVj72IRmhpqrEPGr4fE';
-
   @override
   void initState() {
     super.initState();
@@ -63,7 +60,11 @@ class _HomeViewState extends State<HomeView> {
     }
     await context.read<PostViewModel>().fetchPosts(currentUserId: userId);
     if (userId != null && mounted) {
-      await context.read<ProfileViewModel>().fetchProfile(userId);
+      final profileVM = context.read<ProfileViewModel>();
+      await profileVM.fetchProfile(userId);
+      if (mounted && profileVM.profileUser != null) {
+        context.read<LoginViewModel>().updateUser(profileVM.profileUser!);
+      }
     }
   }
 
@@ -294,6 +295,7 @@ class _HomeViewState extends State<HomeView> {
                               clipBehavior: Clip.antiAlias,
                               child: Image.network(
                                 userAvatar,
+                                key: ValueKey(userAvatar),
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) =>
                                     const Icon(
@@ -588,10 +590,10 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<LoginViewModel>().user;
-    final userAvatar = (user != null && user.avatar.isNotEmpty)
-        ? ApiConstants.getImageUrl(user.avatar)
-        : _defaultProfileAvatar;
+    final loginUser = context.watch<LoginViewModel>().user;
+    final profileUser = context.watch<ProfileViewModel>().profileUser;
+    final activeUser = profileUser ?? loginUser;
+    final userAvatar = ApiConstants.getImageUrl(activeUser?.avatar);
     final postViewModel = context.watch<PostViewModel>();
 
     return Scaffold(

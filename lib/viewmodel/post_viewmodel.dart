@@ -131,6 +131,27 @@ class PostViewModel extends ChangeNotifier {
     }
   }
 
+  // Sinkronisasi foto profil, nama, & username penulis pada seluruh post di feed
+  void syncAuthorProfile({
+    required int userId,
+    required String username,
+    required String name,
+    required String avatarUrl,
+  }) {
+    bool changed = false;
+    for (final post in _posts) {
+      if (post.userId == userId) {
+        post.username = username;
+        post.location = name;
+        post.userAvatar = avatarUrl;
+        changed = true;
+      }
+    }
+    if (changed) {
+      notifyListeners();
+    }
+  }
+
   void incrementCommentCount(int postId) {
     final postIndex = _posts.indexWhere((p) => p.id == postId);
     if (postIndex != -1) {

@@ -103,8 +103,14 @@ class _EditProfileViewState extends State<EditProfileView> {
     if (!mounted) return;
 
     if (updatedUser != null) {
-      // Update user di LoginViewModel & refresh feed di PostViewModel
+      // Update user di LoginViewModel & sinkronkan avatar/nama di PostViewModel secara instan
       context.read<LoginViewModel>().updateUser(updatedUser);
+      context.read<PostViewModel>().syncAuthorProfile(
+        userId: userId,
+        username: updatedUser.username,
+        name: updatedUser.name,
+        avatarUrl: ApiConstants.getImageUrl(updatedUser.avatar),
+      );
       context.read<PostViewModel>().fetchPosts(currentUserId: userId);
 
       ScaffoldMessenger.of(context).showSnackBar(

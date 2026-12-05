@@ -48,7 +48,11 @@ class _ProfileViewState extends State<ProfileView> {
         viewerId: myId,
       );
     } else {
-      await context.read<ProfileViewModel>().fetchProfile(myId);
+      final profileVM = context.read<ProfileViewModel>();
+      await profileVM.fetchProfile(myId);
+      if (mounted && profileVM.profileUser != null) {
+        context.read<LoginViewModel>().updateUser(profileVM.profileUser!);
+      }
     }
   }
 

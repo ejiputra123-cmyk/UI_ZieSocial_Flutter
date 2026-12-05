@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:ziesocial/core/constants.dart';
 import 'package:ziesocial/model/story_model.dart';
 import 'package:ziesocial/viewmodel/login_viewmodel.dart';
+import 'package:ziesocial/viewmodel/profile_viewmodel.dart';
 
 class StoriesSection extends StatelessWidget {
   const StoriesSection({super.key});
@@ -15,15 +16,12 @@ class StoriesSection extends StatelessWidget {
   static const Color _surfaceContainer = Color(0xFFF0EDED);
   static const Color _surfaceContainerLowest = Color(0xFFFFFFFF);
 
-  static const String _defaultUserStoryAvatar =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBxJLFqSFUQj1bZ0wCvVpASe4ch76eoFLhUnXZ9Rr2lEYnpQOD_B7vrMH755u2OYfUK6J6d1u_HGAO74JP5v7FBq-NhO_MpVJGAGWuFZXIh-FLlA5n2HUVG8WzLDc8UFfs3tW0e-TFZiF5ffJ2wAf8wX_Cn1-5jxQuVyjEfxYRYdOULwis2IaVlZE-yVoQ_hFH-NHYc4R6hHYBoDVwjliNFscVj72IRmhpqrEPGr4fE';
-
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<LoginViewModel>().user;
-    final userAvatar = (user != null && user.avatar.isNotEmpty)
-        ? ApiConstants.getImageUrl(user.avatar)
-        : _defaultUserStoryAvatar;
+    final loginUser = context.watch<LoginViewModel>().user;
+    final profileUser = context.watch<ProfileViewModel>().profileUser;
+    final activeUser = profileUser ?? loginUser;
+    final userAvatar = ApiConstants.getImageUrl(activeUser?.avatar);
 
     final List<StoryModel> stories = [
       StoryModel(
@@ -107,6 +105,7 @@ class StoriesSection extends StatelessWidget {
                         child: ClipOval(
                           child: Image.network(
                             story.avatarUrl,
+                            key: ValueKey(story.avatarUrl),
                             width: double.infinity,
                             height: double.infinity,
                             fit: BoxFit.cover,
