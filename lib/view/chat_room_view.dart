@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
 import 'package:ziesocial/viewmodel/chat_viewmodel.dart';
 import 'package:ziesocial/viewmodel/login_viewmodel.dart';
+import 'package:ziesocial/widget/typing_indicator_bubble.dart';
 
 class ChatRoomView extends StatefulWidget {
   final int targetUserId;
@@ -78,6 +79,12 @@ class _ChatRoomViewState extends State<ChatRoomView> {
   @override
   void dispose() {
     _pollingTimer?.cancel();
+    if (currentUserId != null) {
+      _chatViewModel?.stopTyping(
+        senderId: currentUserId!,
+        receiverId: widget.targetUserId,
+      );
+    }
     _chatViewModel?.setActiveRoom(null);
     _textController.dispose();
     _scrollController.dispose();
@@ -161,10 +168,17 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                       horizontal: 16,
                       vertical: 16,
                     ),
-                    itemCount: chatVM.roomMessages.length,
+                    itemCount: chatVM.roomMessages.length + 1,
                     itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return TypingIndicatorBubble(
+                          isVisible: chatVM.isActiveTargetTyping,
+                          userName: widget.targetUserName,
+                        );
+                      }
+
                       final msgList = chatVM.roomMessages.reversed.toList();
-                      final msg = msgList[index];
+                      final msg = msgList[index - 1];
                       final isMe = msg.senderId == effectiveUserId;
 
                       return Align(
@@ -266,6 +280,14 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                         controller: _textController,
                         maxLines: 4,
                         minLines: 1,
+                        onChanged: (value) {
+                          if (effectiveUserId == null) return;
+                          _chatViewModel?.onUserTypingChanged(
+                            senderId: effectiveUserId,
+                            receiverId: widget.targetUserId,
+                            text: value,
+                          );
+                        },
                         decoration: const InputDecoration(
                           hintText: 'Ketik pesan...',
                           border: InputBorder.none,

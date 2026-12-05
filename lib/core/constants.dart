@@ -28,6 +28,7 @@ class ApiConstants {
   static String get readInbox => '$apiBaseUrl/messages/inbox.php';
   static String get readMessages => '$apiBaseUrl/messages/read.php';
   static String get createMessage => '$apiBaseUrl/messages/create.php';
+  static String get typing => '$apiBaseUrl/messages/typing.php';
 
   static String getImageUrl(String? relativePath) {
     if (relativePath == null || relativePath.isEmpty) {

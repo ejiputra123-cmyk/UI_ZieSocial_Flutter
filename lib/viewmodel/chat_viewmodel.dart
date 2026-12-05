@@ -1,4 +1,5 @@
 // ziesocial/flutter/ziesocial/lib/viewmodel/chat_viewmodel.dart
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
@@ -23,12 +24,29 @@ class ChatViewModel extends ChangeNotifier {
   int? _currentUserId;
   int? _activeRoomTargetId;
 
+  // State typing indicator (incoming & outgoing)
+  final Set<int> _typingUserIds = {};
+  final Map<int, Timer> _typingTimeoutTimers = {};
+  Timer? _stopTypingDebounceTimer;
+  DateTime? _lastTypingSentAt;
+  bool _isLocalUserTyping = false;
+
+  static const Duration _incomingTypingTimeout = Duration(seconds: 4);
+  static const Duration _typingThrottleInterval = Duration(seconds: 2);
+  static const Duration _stopTypingDebounce = Duration(seconds: 2);
+
   List<ChatInboxModel> get inboxList => _inboxList;
   List<ChatMessageModel> get roomMessages => _roomMessages;
   bool get isLoadingInbox => _isLoadingInbox;
   bool get isLoadingRoom => _isLoadingRoom;
   bool get isSending => _isSending;
   String? get errorMessage => _errorMessage;
+
+  bool get isActiveTargetTyping =>
+      _activeRoomTargetId != null &&
+      _typingUserIds.contains(_activeRoomTargetId);
+
+  bool isUserTyping(int userId) => _typingUserIds.contains(userId);
 
   // --- Pusher Initialization ---
   Future<void> initPusher(int userId) async {
@@ -58,16 +76,48 @@ class ChatViewModel extends ChangeNotifier {
     }
   }
 
+  Map<String, dynamic>? _decodeEventData(dynamic rawData) {
+    if (rawData == null) return null;
+    if (rawData is String) {
+      return Map<String, dynamic>.from(jsonDecode(rawData));
+    }
+    if (rawData is Map) {
+      return Map<String, dynamic>.from(rawData);
+    }
+    return null;
+  }
+
   void _onPusherEvent(PusherEvent event) {
+    if (event.eventName == 'typing') {
+      try {
+        final data = _decodeEventData(event.data);
+        if (data == null) return;
+
+        final senderId = int.tryParse(data['sender_id'].toString()) ?? 0;
+        if (senderId <= 0 || senderId == _currentUserId) return;
+
+        final rawTyping = data['is_typing'];
+        final isTyping =
+            rawTyping == true || rawTyping == 1 || rawTyping == 'true';
+        _handleIncomingTyping(senderId, isTyping);
+      } catch (e) {
+        debugPrint("Error parsing Pusher typing event: $e");
+      }
+      return;
+    }
+
     if (event.eventName == 'new-message') {
       try {
-        if (event.data == null) return;
-        final Map<String, dynamic> data = event.data is String
-            ? Map<String, dynamic>.from(jsonDecode(event.data as String))
-            : Map<String, dynamic>.from(event.data as Map);
+        final data = _decodeEventData(event.data);
+        if (data == null) return;
 
         final senderId = int.tryParse(data['sender_id'].toString()) ?? 0;
         final receiverId = int.tryParse(data['receiver_id'].toString()) ?? 0;
+
+        // Matikan indikator typing segera setelah pesan baru dari pengirim masuk
+        if (senderId > 0) {
+          _clearIncomingTyping(senderId);
+        }
 
         // Cek apakah event ini ditujukan untuk/dari room yang sedang dibuka
         if ((_activeRoomTargetId == senderId ||
@@ -102,12 +152,122 @@ class ChatViewModel extends ChangeNotifier {
     }
   }
 
+  void _handleIncomingTyping(int senderId, bool isTyping) {
+    _typingTimeoutTimers[senderId]?.cancel();
+    _typingTimeoutTimers.remove(senderId);
+
+    if (isTyping) {
+      final changed = _typingUserIds.add(senderId);
+      _typingTimeoutTimers[senderId] = Timer(_incomingTypingTimeout, () {
+        _clearIncomingTyping(senderId);
+      });
+      if (changed) notifyListeners();
+    } else {
+      _clearIncomingTyping(senderId);
+    }
+  }
+
+  void _clearIncomingTyping(int senderId) {
+    _typingTimeoutTimers[senderId]?.cancel();
+    _typingTimeoutTimers.remove(senderId);
+    if (_typingUserIds.remove(senderId)) {
+      notifyListeners();
+    }
+  }
+
+  // Throttle is_typing: true & debounce is_typing: false untuk user lokal
+  void onUserTypingChanged({
+    required int senderId,
+    required int receiverId,
+    required String text,
+  }) {
+    if (text.trim().isEmpty) {
+      stopTyping(senderId: senderId, receiverId: receiverId);
+      return;
+    }
+
+    final now = DateTime.now();
+    final shouldSendTyping =
+        !_isLocalUserTyping ||
+        _lastTypingSentAt == null ||
+        now.difference(_lastTypingSentAt!) >= _typingThrottleInterval;
+
+    if (shouldSendTyping) {
+      _isLocalUserTyping = true;
+      _lastTypingSentAt = now;
+      unawaited(
+        _sendTypingEvent(
+          senderId: senderId,
+          receiverId: receiverId,
+          isTyping: true,
+        ),
+      );
+    }
+
+    _stopTypingDebounceTimer?.cancel();
+    _stopTypingDebounceTimer = Timer(_stopTypingDebounce, () {
+      stopTyping(senderId: senderId, receiverId: receiverId);
+    });
+  }
+
+  void stopTyping({required int senderId, required int receiverId}) {
+    _stopTypingDebounceTimer?.cancel();
+    _stopTypingDebounceTimer = null;
+
+    if (!_isLocalUserTyping) return;
+    _isLocalUserTyping = false;
+    _lastTypingSentAt = null;
+
+    unawaited(
+      _sendTypingEvent(
+        senderId: senderId,
+        receiverId: receiverId,
+        isTyping: false,
+      ),
+    );
+  }
+
+  Future<void> _sendTypingEvent({
+    required int senderId,
+    required int receiverId,
+    required bool isTyping,
+  }) async {
+    try {
+      await _apiClient.post(
+        ApiConstants.typing,
+        body: {
+          'sender_id': senderId,
+          'receiver_id': receiverId,
+          'is_typing': isTyping,
+        },
+      );
+    } catch (e) {
+      debugPrint('Typing event error: $e');
+    }
+  }
+
   // Tandai user ID lawan bicara yang sedang terbuka
   void setActiveRoom(int? targetId) {
+    final previousTargetId = _activeRoomTargetId;
+    if (previousTargetId != null &&
+        previousTargetId != targetId &&
+        _currentUserId != null) {
+      stopTyping(senderId: _currentUserId!, receiverId: previousTargetId);
+    }
     _activeRoomTargetId = targetId;
   }
 
   Future<void> disconnectPusher() async {
+    _stopTypingDebounceTimer?.cancel();
+    _stopTypingDebounceTimer = null;
+    for (final timer in _typingTimeoutTimers.values) {
+      timer.cancel();
+    }
+    _typingTimeoutTimers.clear();
+    _typingUserIds.clear();
+    _isLocalUserTyping = false;
+    _lastTypingSentAt = null;
+
     try {
       if (_currentUserId != null) {
         await _pusher.unsubscribe(channelName: 'chat-$_currentUserId');
@@ -116,6 +276,16 @@ class ChatViewModel extends ChangeNotifier {
     } catch (_) {}
     _currentUserId = null;
     _isPusherInitialized = false;
+  }
+
+  @override
+  void dispose() {
+    _stopTypingDebounceTimer?.cancel();
+    for (final timer in _typingTimeoutTimers.values) {
+      timer.cancel();
+    }
+    _typingTimeoutTimers.clear();
+    super.dispose();
   }
 
   // --- Inbox ---
@@ -184,6 +354,8 @@ class ChatViewModel extends ChangeNotifier {
     final trimmedText = text.trim();
     if (trimmedText.isEmpty) return false;
 
+    stopTyping(senderId: senderId, receiverId: receiverId);
+
     _isSending = true;
     _errorMessage = null;
     notifyListeners();
@@ -230,4 +402,5 @@ class ChatViewModel extends ChangeNotifier {
     }
   }
 }
+
 
