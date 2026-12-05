@@ -1,10 +1,11 @@
+import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ziesocial/core/network.dart';
 import 'package:ziesocial/core/notifications_service.dart';
-import 'package:ziesocial/view/login_view.dart';
+import 'package:ziesocial/view/launch_view.dart';
 import 'package:ziesocial/viewmodel/chat_viewmodel.dart';
 import 'package:ziesocial/viewmodel/comment_viewmodel.dart';
 import 'package:ziesocial/viewmodel/create_post_viewmodel.dart';
@@ -19,7 +20,8 @@ Future<void> main() async {
   try {
     await Firebase.initializeApp();
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-    await NotificationService.instance.initialize();
+    // Non-blocking agar launch animation tampil di frame pertama tanpa tertahan izin notifikasi
+    unawaited(NotificationService.instance.initialize());
   } catch (e) {
     debugPrint('Firebase Init Error: $e');
   }
@@ -51,9 +53,10 @@ class MyApp extends StatelessWidget {
       title: 'ZieSocial',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4F46E5)),
+        scaffoldBackgroundColor: const Color(0xFFFCF9F8),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4D3BCE)),
       ),
-      home: const LoginView(),
+      home: const LaunchView(),
     );
   }
 }
