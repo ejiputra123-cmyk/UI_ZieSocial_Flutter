@@ -131,10 +131,15 @@ class _LoginViewState extends State<LoginView> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 440),
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 24,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            const Spacer(),
+
                             // 1. Header Section (Rata Tengah)
                             const Text(
                               'Sign in',
@@ -475,7 +480,7 @@ class _LoginInputField extends StatelessWidget {
               ),
             ),
           ),
-          if (suffix != null) suffix!,
+          ?suffix,
         ],
       ),
     );

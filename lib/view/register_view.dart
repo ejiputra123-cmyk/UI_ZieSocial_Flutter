@@ -275,6 +275,7 @@ class _RegisterViewState extends State<RegisterView> {
                               ),
                             ),
                             const Gap(12),
+                            const Spacer(),
 
                             const Text(
                               'Create account',
@@ -745,7 +746,7 @@ class _RegisterInputField extends StatelessWidget {
               ),
             ),
           ),
-          if (suffix != null) suffix!,
+          ?suffix,
         ],
       ),
     );
