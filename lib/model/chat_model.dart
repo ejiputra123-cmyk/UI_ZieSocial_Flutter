@@ -57,6 +57,9 @@ class ChatMessageModel {
   final int senderId;
   final int receiverId;
   final String text;
+  final String? imageUrl;
+  final String? audioUrl;
+  final int? audioDuration;
   final bool isRead;
   final String createDate;
   final String formattedTime;
@@ -66,13 +69,26 @@ class ChatMessageModel {
     required this.senderId,
     required this.receiverId,
     required this.text,
+    this.imageUrl,
+    this.audioUrl,
+    this.audioDuration,
     required this.isRead,
     required this.createDate,
     required this.formattedTime,
   });
 
+  bool get hasImage => imageUrl != null && imageUrl!.isNotEmpty;
+  bool get hasAudio => audioUrl != null && audioUrl!.isNotEmpty;
+
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
     final rawDate = json['create_date']?.toString() ?? '';
+    final rawDuration = json['audio_duration'];
+    final int? parsedDuration = rawDuration == null
+        ? null
+        : (rawDuration is int
+              ? rawDuration
+              : int.tryParse(rawDuration.toString()));
+
     return ChatMessageModel(
       id: json['id'] is int ? json['id'] : int.parse(json['id'].toString()),
       senderId: json['sender_id'] is int
@@ -81,7 +97,10 @@ class ChatMessageModel {
       receiverId: json['receiver_id'] is int
           ? json['receiver_id']
           : int.parse(json['receiver_id'].toString()),
-      text: json['text'] ?? '',
+      text: json['text']?.toString() ?? '',
+      imageUrl: ApiConstants.getMediaUrl(json['image']?.toString()),
+      audioUrl: ApiConstants.getMediaUrl(json['audio']?.toString()),
+      audioDuration: parsedDuration,
       isRead: (json['is_read'] is bool)
           ? json['is_read']
           : (json['is_read'] == 1 || json['is_read'] == '1'),

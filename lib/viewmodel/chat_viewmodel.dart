@@ -349,10 +349,15 @@ class ChatViewModel extends ChangeNotifier {
   Future<bool> sendMessage({
     required int senderId,
     required int receiverId,
-    required String text,
+    String text = '',
+    String? imagePath,
+    String? audioPath,
+    int? audioDuration,
   }) async {
     final trimmedText = text.trim();
-    if (trimmedText.isEmpty) return false;
+    final hasImage = imagePath != null && imagePath.isNotEmpty;
+    final hasAudio = audioPath != null && audioPath.isNotEmpty;
+    if (trimmedText.isEmpty && !hasImage && !hasAudio) return false;
 
     stopTyping(senderId: senderId, receiverId: receiverId);
 
@@ -361,14 +366,41 @@ class ChatViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await _apiClient.post(
-        ApiConstants.createMessage,
-        body: {
-          'sender_id': senderId,
-          'receiver_id': receiverId,
-          'text': trimmedText,
-        },
-      );
+      final Map<String, dynamic> response;
+
+      if (hasAudio) {
+        response = await _apiClient.uploadOptional(
+          ApiConstants.createMessage,
+          filePath: audioPath,
+          fieldName: 'audio',
+          fields: {
+            'sender_id': senderId.toString(),
+            'receiver_id': receiverId.toString(),
+            'text': trimmedText,
+            'audio_duration': (audioDuration ?? 0).toString(),
+          },
+        );
+      } else if (hasImage) {
+        response = await _apiClient.uploadOptional(
+          ApiConstants.createMessage,
+          filePath: imagePath,
+          fieldName: 'image',
+          fields: {
+            'sender_id': senderId.toString(),
+            'receiver_id': receiverId.toString(),
+            'text': trimmedText,
+          },
+        );
+      } else {
+        response = await _apiClient.post(
+          ApiConstants.createMessage,
+          body: {
+            'sender_id': senderId,
+            'receiver_id': receiverId,
+            'text': trimmedText,
+          },
+        );
+      }
 
       // Jika backend mengembalikan objek data pesan baru, tambahkan langsung (Optimistic/Instant UI)
       if (response['data'] is Map) {

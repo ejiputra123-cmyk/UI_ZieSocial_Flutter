@@ -30,14 +30,18 @@ class ApiConstants {
   static String get createMessage => '$apiBaseUrl/messages/create.php';
   static String get typing => '$apiBaseUrl/messages/typing.php';
 
+  static String? getMediaUrl(String? relativePath) {
+    if (relativePath == null) return null;
+    final trimmed = relativePath.trim();
+    if (trimmed.isEmpty) return null;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    return '$baseUrl/$trimmed';
+  }
+
   static String getImageUrl(String? relativePath) {
-    if (relativePath == null || relativePath.isEmpty) {
-      return 'https://picsum.photos/seed/placeholder/600/600';
-    }
-    if (relativePath.startsWith('http://') ||
-        relativePath.startsWith('https://')) {
-      return relativePath;
-    }
-    return '$baseUrl/$relativePath';
+    return getMediaUrl(relativePath) ??
+        'https://picsum.photos/seed/placeholder/600/600';
   }
 }
