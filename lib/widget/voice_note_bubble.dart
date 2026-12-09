@@ -47,9 +47,13 @@ class _VoiceNoteBubbleState extends State<VoiceNoteBubble> {
       if (!mounted) return;
       setState(() {
         _isPlaying = state == PlayerState.playing;
+        if (state == PlayerState.completed) {
+          _hasSource = false;
+        }
         if (state == PlayerState.playing ||
             state == PlayerState.paused ||
-            state == PlayerState.stopped) {
+            state == PlayerState.stopped ||
+            state == PlayerState.completed) {
           _isBuffering = false;
         }
       });
@@ -71,6 +75,7 @@ class _VoiceNoteBubbleState extends State<VoiceNoteBubble> {
       setState(() {
         _isPlaying = false;
         _isBuffering = false;
+        _hasSource = false;
         _position = Duration.zero;
       });
     });
@@ -96,13 +101,24 @@ class _VoiceNoteBubbleState extends State<VoiceNoteBubble> {
       );
 
       setState(() => _isBuffering = true);
-      if (!_hasSource) {
-        await _player.setPlaybackRate(_playbackRate);
+      final needsFreshPlay =
+          !_hasSource ||
+          _player.state == PlayerState.completed ||
+          _player.state == PlayerState.stopped;
+
+      if (needsFreshPlay) {
         await _player.play(UrlSource(widget.audioUrl));
         _hasSource = true;
       } else {
-        await _player.setPlaybackRate(_playbackRate);
         await _player.resume();
+      }
+
+      if (_playbackRate != 1.0) {
+        await _player.setPlaybackRate(_playbackRate);
+      }
+
+      if (mounted && _isBuffering) {
+        setState(() => _isBuffering = false);
       }
     } catch (_) {
       VoiceNotePlaybackCoordinator.instance.release(_playbackKey);
@@ -125,9 +141,11 @@ class _VoiceNoteBubbleState extends State<VoiceNoteBubble> {
       _ => 1.0,
     };
     setState(() => _playbackRate = nextRate);
-    try {
-      await _player.setPlaybackRate(nextRate);
-    } catch (_) {}
+    if (_hasSource && _isPlaying) {
+      try {
+        await _player.setPlaybackRate(nextRate);
+      } catch (_) {}
+    }
   }
 
   Future<void> _seekTo(double valueMs) async {

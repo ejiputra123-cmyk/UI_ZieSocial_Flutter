@@ -42,7 +42,7 @@ class CreatePostViewModel extends ChangeNotifier{
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceFirst(
-        'Exception',
+        'Exception: ',
         '',
       );
 
