@@ -5,6 +5,15 @@ import 'package:ziesocial/core/network.dart';
 import 'package:ziesocial/model/post_model.dart';
 import 'package:ziesocial/model/user_model.dart';
 
+enum UsernameCheckStatus { idle, checking, available, taken, error }
+
+class UsernameCheckResult {
+  final UsernameCheckStatus status;
+  final String? message;
+
+  const UsernameCheckResult({required this.status, this.message});
+}
+
 class ProfileViewModel extends ChangeNotifier {
   final ApiClient _apiClient;
 
@@ -302,12 +311,38 @@ class ProfileViewModel extends ChangeNotifier {
     }
   }
 
+  Future<UsernameCheckResult> checkUsernameAvailability({
+    required String username,
+    required int currentUserId,
+  }) async {
+    try {
+      final encoded = Uri.encodeQueryComponent(username.trim().toLowerCase());
+      final response = await _apiClient.get(
+        '${ApiConstants.checkUsername}?username=$encoded&user_id=$currentUserId',
+      );
+      final available = response['available'] == true;
+      return UsernameCheckResult(
+        status: available
+            ? UsernameCheckStatus.available
+            : UsernameCheckStatus.taken,
+        message: response['message']?.toString(),
+      );
+    } catch (_) {
+      return const UsernameCheckResult(
+        status: UsernameCheckStatus.error,
+        message:
+            'Tidak dapat memeriksa saat ini; akan diverifikasi saat menyimpan.',
+      );
+    }
+  }
+
   Future<UserModel?> updateProfile({
     required int userId,
     required String name,
     required String username,
     String? bio,
     String? avatarFilePath,
+    bool removeAvatar = false,
   }) async {
     _isUpdating = true;
     _errorMessage = null;
@@ -321,6 +356,9 @@ class ProfileViewModel extends ChangeNotifier {
       };
       if (bio != null) {
         fields['bio'] = bio;
+      }
+      if (removeAvatar && avatarFilePath == null) {
+        fields['remove_avatar'] = '1';
       }
 
       final response = await _apiClient.uploadOptional(

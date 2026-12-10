@@ -37,6 +37,7 @@ class _FakeApiClient extends ApiClient {
   Future<Map<String, dynamic>> get(
     String url, {
     Map<String, String>? headers,
+    Duration? timeout,
   }) async {
     if (url.contains('profile/read.php')) {
       return {
@@ -63,6 +64,7 @@ class _FakeApiClient extends ApiClient {
     String url, {
     Map<String, dynamic>? body,
     Map<String, String>? headers,
+    Duration? timeout,
   }) async {
     if (shouldDeleteFail) {
       throw Exception('Koneksi gagal.');

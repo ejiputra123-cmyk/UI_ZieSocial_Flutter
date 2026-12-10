@@ -57,6 +57,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
+    _scrollController.addListener(_onScroll);
     NotificationService.instance.setActiveChatTarget(widget.targetUserId);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -88,10 +89,14 @@ class _ChatRoomViewState extends State<ChatRoomView>
 
   void _startPolling(int uid) {
     _pollingTimer?.cancel();
-    _pollingTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+    _pollingTimer = Timer.periodic(const Duration(seconds: 25), (_) {
       if (!mounted) return;
       final vm = _chatViewModel;
-      if (vm != null && !vm.isSending && !vm.isLoadingRoom) {
+      // Polling hanya sebagai fallback saat Pusher sedang terputus
+      if (vm != null &&
+          !vm.isPusherConnected &&
+          !vm.isSending &&
+          !vm.isLoadingRoom) {
         vm.fetchRoomMessages(
           senderId: uid,
           receiverId: widget.targetUserId,
@@ -99,6 +104,28 @@ class _ChatRoomViewState extends State<ChatRoomView>
         );
       }
     });
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final uid = currentUserId;
+    final vm = _chatViewModel;
+    if (uid == null || vm == null) return;
+    if (!vm.hasMoreRoomMessages ||
+        vm.isLoadingOlderMessages ||
+        vm.isLoadingRoom) {
+      return;
+    }
+
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 160) {
+      unawaited(
+        vm.loadOlderRoomMessages(
+          senderId: uid,
+          receiverId: widget.targetUserId,
+        ),
+      );
+    }
   }
 
   @override
@@ -118,6 +145,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
     }
     _chatViewModel?.setActiveRoom(null);
     _textController.dispose();
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
   }
@@ -577,7 +605,10 @@ class _ChatRoomViewState extends State<ChatRoomView>
                       horizontal: 16,
                       vertical: 16,
                     ),
-                    itemCount: chatVM.roomMessages.length + 1,
+                    itemCount:
+                        chatVM.roomMessages.length +
+                        1 +
+                        (chatVM.isLoadingOlderMessages ? 1 : 0),
                     itemBuilder: (context, index) {
                       if (index == 0) {
                         return TypingIndicatorBubble(
@@ -586,8 +617,25 @@ class _ChatRoomViewState extends State<ChatRoomView>
                         );
                       }
 
-                      final msgList = chatVM.roomMessages.reversed.toList();
-                      final msg = msgList[index - 1];
+                      if (chatVM.isLoadingOlderMessages &&
+                          index == chatVM.roomMessages.length + 1) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Color(0xFF4D3BCE),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
+                      final msg = chatVM
+                          .roomMessages[chatVM.roomMessages.length - index];
                       final isMe = msg.senderId == effectiveUserId;
                       return _buildMessageBubble(msg, isMe);
                     },

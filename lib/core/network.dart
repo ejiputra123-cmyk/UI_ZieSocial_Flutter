@@ -1,7 +1,22 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+
 import 'package:http/http.dart' as http;
 
 class ApiClient {
+  final http.Client _client;
+  final Duration defaultTimeout;
+  final Duration defaultUploadTimeout;
+
+  ApiClient({
+    http.Client? client,
+    this.defaultTimeout = const Duration(seconds: 15),
+    this.defaultUploadTimeout = const Duration(seconds: 30),
+  }) : _client = client ?? http.Client();
+
+  void close() => _client.close();
+
   Map<String, dynamic> _handleResponse(http.Response response) {
     final rawBody = response.body.trim();
     dynamic data;
@@ -26,30 +41,64 @@ class ApiClient {
     throw Exception(data['message'] ?? 'Terjadi kesalahan pada server.');
   }
 
+  Future<Map<String, dynamic>> _execute(
+    Future<http.Response> Function() action, {
+    required Duration timeout,
+  }) async {
+    try {
+      final response = await action().timeout(timeout);
+      return _handleResponse(response);
+    } on TimeoutException {
+      throw Exception(
+        'Koneksi timeout. Server terlalu lama merespons, silakan coba lagi.',
+      );
+    } on SocketException {
+      throw Exception(
+        'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
+      );
+    } on http.ClientException {
+      throw Exception('Gagal terhubung ke server. Silakan coba lagi.');
+    }
+  }
+
+  Future<Map<String, dynamic>> _sendMultipart(
+    http.MultipartRequest request, {
+    required Duration timeout,
+  }) {
+    return _execute(() async {
+      final streamedResponse = await _client.send(request);
+      return http.Response.fromStream(streamedResponse);
+    }, timeout: timeout);
+  }
+
   Future<Map<String, dynamic>> get(
     String url, {
     Map<String, String>? headers,
-  }) async {
-    final response = await http.get(
-      Uri.parse(url),
-      headers: {'Content-Type': 'application/json', ...?headers},
+    Duration? timeout,
+  }) {
+    return _execute(
+      () => _client.get(
+        Uri.parse(url),
+        headers: {'Content-Type': 'application/json', ...?headers},
+      ),
+      timeout: timeout ?? defaultTimeout,
     );
-
-    return _handleResponse(response);
   }
 
   Future<Map<String, dynamic>> post(
     String url, {
     Map<String, dynamic>? body,
     Map<String, String>? headers,
-  }) async {
-    final response = await http.post(
-      Uri.parse(url),
-      headers: {'Content-Type': 'application/json', ...?headers},
-      body: jsonEncode(body),
+    Duration? timeout,
+  }) {
+    return _execute(
+      () => _client.post(
+        Uri.parse(url),
+        headers: {'Content-Type': 'application/json', ...?headers},
+        body: jsonEncode(body),
+      ),
+      timeout: timeout ?? defaultTimeout,
     );
-
-    return _handleResponse(response);
   }
 
   Future<Map<String, dynamic>> upload(
@@ -57,6 +106,7 @@ class ApiClient {
     required String filePath,
     required String fieldName,
     Map<String, String>? fields,
+    Duration? timeout,
   }) async {
     final request = http.MultipartRequest('POST', Uri.parse(url));
 
@@ -66,11 +116,10 @@ class ApiClient {
       request.fields.addAll(fields);
     }
 
-    final streamedResponse = await request.send();
-
-    final response = await http.Response.fromStream(streamedResponse);
-
-    return _handleResponse(response);
+    return _sendMultipart(
+      request,
+      timeout: timeout ?? defaultUploadTimeout,
+    );
   }
 
   // tambahan: upload multipart dengan gambar opsional (bisa tanpa ganti gambar)
@@ -79,6 +128,7 @@ class ApiClient {
     String? filePath,
     String? fieldName,
     Map<String, String>? fields,
+    Duration? timeout,
   }) async {
     final request = http.MultipartRequest('POST', Uri.parse(url));
 
@@ -90,9 +140,9 @@ class ApiClient {
       request.fields.addAll(fields);
     }
 
-    final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(streamedResponse);
-
-    return _handleResponse(response);
+    return _sendMultipart(
+      request,
+      timeout: timeout ?? defaultUploadTimeout,
+    );
   }
 }

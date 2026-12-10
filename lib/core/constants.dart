@@ -22,6 +22,7 @@ class ApiConstants {
   // Endpoint Profile & Follow
   static String get readProfile => '$apiBaseUrl/profile/read.php';
   static String get updateProfile => '$apiBaseUrl/profile/update.php';
+  static String get checkUsername => '$apiBaseUrl/profile/check_username.php';
   static String get toggleFollow => '$apiBaseUrl/follows/toggle.php';
   static String get readUsers => '$apiBaseUrl/users/read.php';
 

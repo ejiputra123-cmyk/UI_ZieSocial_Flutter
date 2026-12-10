@@ -34,6 +34,7 @@ class _FakeApiClient extends ApiClient {
   Future<Map<String, dynamic>> get(
     String url, {
     Map<String, String>? headers,
+    Duration? timeout,
   }) async {
     return {
       'user': {

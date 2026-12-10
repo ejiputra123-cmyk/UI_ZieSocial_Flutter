@@ -19,6 +19,10 @@ class ChatViewModel extends ChangeNotifier {
   bool _isLoadingRoom = false;
   bool _isSending = false;
   bool _isPusherInitialized = false;
+  bool _isPusherConnected = false;
+  bool _hasMoreRoomMessages = false;
+  bool _isLoadingOlderMessages = false;
+  int? _oldestRoomMessageId;
   String? _errorMessage;
 
   int? _currentUserId;
@@ -40,6 +44,10 @@ class ChatViewModel extends ChangeNotifier {
   bool get isLoadingInbox => _isLoadingInbox;
   bool get isLoadingRoom => _isLoadingRoom;
   bool get isSending => _isSending;
+  bool get isPusherConnected => _isPusherConnected;
+  bool get hasMoreRoomMessages => _hasMoreRoomMessages;
+  bool get isLoadingOlderMessages => _isLoadingOlderMessages;
+  int? get oldestRoomMessageId => _oldestRoomMessageId;
   String? get errorMessage => _errorMessage;
 
   bool get isActiveTargetTyping =>
@@ -61,6 +69,7 @@ class ChatViewModel extends ChangeNotifier {
           apiKey: "dbf08c04e11c4ea523bc",
           cluster: "ap1",
           onEvent: _onPusherEvent,
+          onConnectionStateChange: handleConnectionStateChange,
         );
         _isPusherInitialized = true;
       } else if (previousUserId != null && previousUserId != userId) {
@@ -73,6 +82,31 @@ class ChatViewModel extends ChangeNotifier {
       await _pusher.connect();
     } catch (e) {
       debugPrint("Pusher Init Error: $e");
+    }
+  }
+
+  @visibleForTesting
+  void handleConnectionStateChange(dynamic currentState, dynamic previousState) {
+    final wasConnected = _isPusherConnected;
+    final nowConnected = currentState?.toString().toUpperCase() == 'CONNECTED';
+    _isPusherConnected = nowConnected;
+
+    if (wasConnected != nowConnected) {
+      notifyListeners();
+    }
+
+    if (!wasConnected &&
+        nowConnected &&
+        _activeRoomTargetId != null &&
+        _currentUserId != null &&
+        !_isLoadingRoom) {
+      unawaited(
+        fetchRoomMessages(
+          senderId: _currentUserId!,
+          receiverId: _activeRoomTargetId!,
+          isInitial: false,
+        ),
+      );
     }
   }
 
@@ -254,6 +288,11 @@ class ChatViewModel extends ChangeNotifier {
         _currentUserId != null) {
       stopTyping(senderId: _currentUserId!, receiverId: previousTargetId);
     }
+    if (previousTargetId != targetId) {
+      _hasMoreRoomMessages = false;
+      _isLoadingOlderMessages = false;
+      _oldestRoomMessageId = null;
+    }
     _activeRoomTargetId = targetId;
   }
 
@@ -267,6 +306,7 @@ class ChatViewModel extends ChangeNotifier {
     _typingUserIds.clear();
     _isLocalUserTyping = false;
     _lastTypingSentAt = null;
+    _isPusherConnected = false;
 
     try {
       if (_currentUserId != null) {
@@ -315,11 +355,51 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   // --- Room Chat ---
+  int? _parseInt(dynamic raw) {
+    if (raw is int) return raw;
+    if (raw == null) return null;
+    return int.tryParse(raw.toString());
+  }
+
+  void _mergeRoomMessages(List<ChatMessageModel> incoming) {
+    if (incoming.isEmpty) return;
+
+    final byId = <int, ChatMessageModel>{};
+    final unkeyed = <ChatMessageModel>[];
+
+    for (final existing in _roomMessages) {
+      if (existing.id > 0) {
+        byId[existing.id] = existing;
+      } else {
+        unkeyed.add(existing);
+      }
+    }
+
+    for (final msg in incoming) {
+      if (msg.id > 0) {
+        byId[msg.id] = msg;
+      } else {
+        unkeyed.add(msg);
+      }
+    }
+
+    final merged = byId.values.toList()..sort((a, b) => a.id.compareTo(b.id));
+    merged.addAll(unkeyed);
+    _roomMessages = merged;
+
+    if (byId.isNotEmpty) {
+      _oldestRoomMessageId = merged.first.id;
+    }
+  }
+
   Future<void> fetchRoomMessages({
     required int senderId,
     required int receiverId,
     bool isInitial = true,
+    int limit = 30,
   }) async {
+    _currentUserId ??= senderId;
+
     if (isInitial) {
       _isLoadingRoom = true;
       _errorMessage = null;
@@ -328,12 +408,27 @@ class ChatViewModel extends ChangeNotifier {
 
     try {
       final response = await _apiClient.get(
-        '${ApiConstants.readMessages}?sender_id=$senderId&receiver_id=$receiverId',
+        '${ApiConstants.readMessages}?sender_id=$senderId&receiver_id=$receiverId&limit=$limit',
       );
       final List<dynamic> data = response['data'] ?? [];
-      _roomMessages = data
+      final fetched = data
           .map((item) => ChatMessageModel.fromJson(item))
           .toList();
+      final responseHasMore = response['has_more'] == true;
+      final responseOldestId = _parseInt(response['oldest_id']);
+
+      if (isInitial) {
+        _roomMessages = fetched;
+        _hasMoreRoomMessages = responseHasMore;
+        _oldestRoomMessageId =
+            responseOldestId ?? (fetched.isNotEmpty ? fetched.first.id : null);
+      } else {
+        _mergeRoomMessages(fetched);
+        if (_oldestRoomMessageId == null && fetched.isNotEmpty) {
+          _oldestRoomMessageId = responseOldestId ?? fetched.first.id;
+          _hasMoreRoomMessages = responseHasMore;
+        }
+      }
     } catch (e) {
       if (isInitial) {
         _errorMessage = e.toString().replaceFirst('Exception: ', '');
@@ -342,6 +437,50 @@ class ChatViewModel extends ChangeNotifier {
       if (isInitial) {
         _isLoadingRoom = false;
       }
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadOlderRoomMessages({
+    required int senderId,
+    required int receiverId,
+    int limit = 30,
+  }) async {
+    if (_isLoadingOlderMessages ||
+        !_hasMoreRoomMessages ||
+        _oldestRoomMessageId == null) {
+      return;
+    }
+
+    final beforeId = _oldestRoomMessageId!;
+    _isLoadingOlderMessages = true;
+    notifyListeners();
+
+    try {
+      final response = await _apiClient.get(
+        '${ApiConstants.readMessages}?sender_id=$senderId&receiver_id=$receiverId&limit=$limit&before_id=$beforeId',
+      );
+      if (_activeRoomTargetId != null && _activeRoomTargetId != receiverId) {
+        return;
+      }
+
+      final List<dynamic> data = response['data'] ?? [];
+      final older = data
+          .map((item) => ChatMessageModel.fromJson(item))
+          .toList();
+
+      _mergeRoomMessages(older);
+      _hasMoreRoomMessages = response['has_more'] == true;
+      final responseOldestId = _parseInt(response['oldest_id']);
+      if (responseOldestId != null) {
+        _oldestRoomMessageId = responseOldestId;
+      } else if (_roomMessages.isNotEmpty) {
+        _oldestRoomMessageId = _roomMessages.first.id;
+      }
+    } catch (e) {
+      debugPrint('Load older messages error: $e');
+    } finally {
+      _isLoadingOlderMessages = false;
       notifyListeners();
     }
   }
