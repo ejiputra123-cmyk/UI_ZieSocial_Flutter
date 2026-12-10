@@ -32,6 +32,9 @@ class ProfileViewModel extends ChangeNotifier {
   bool _isLoadingUsers = false;
   String? _usersErrorMessage;
   int _searchRequestId = 0;
+  int _usersPage = 1;
+  bool _hasMoreUsers = true;
+  bool _isLoadingMoreUsers = false;
 
   bool _isLoading = false;
   bool _isUpdating = false;
@@ -47,6 +50,9 @@ class ProfileViewModel extends ChangeNotifier {
   List<UserModel> get discoveredUsers => _discoveredUsers;
   bool get isLoadingUsers => _isLoadingUsers;
   String? get usersErrorMessage => _usersErrorMessage;
+  int get usersPage => _usersPage;
+  bool get hasMoreUsers => _hasMoreUsers;
+  bool get isLoadingMoreUsers => _isLoadingMoreUsers;
 
   bool get isLoading => _isLoading;
   bool get isUpdating => _isUpdating;
@@ -63,6 +69,9 @@ class ProfileViewModel extends ChangeNotifier {
     _discoveredUsers = [];
     _isLoadingUsers = false;
     _usersErrorMessage = null;
+    _usersPage = 1;
+    _hasMoreUsers = true;
+    _isLoadingMoreUsers = false;
     _isLoading = false;
     _isUpdating = false;
     _isFollowLoading = false;
@@ -282,8 +291,12 @@ class ProfileViewModel extends ChangeNotifier {
   Future<void> fetchUsers({
     required int currentUserId,
     String search = '',
+    int limit = 20,
   }) async {
     final requestId = ++_searchRequestId;
+    _usersPage = 1;
+    _hasMoreUsers = true;
+    _isLoadingMoreUsers = false;
     _isLoadingUsers = true;
     _usersErrorMessage = null;
     notifyListeners();
@@ -291,21 +304,71 @@ class ProfileViewModel extends ChangeNotifier {
     try {
       final encodedSearch = Uri.encodeQueryComponent(search.trim());
       final response = await _apiClient.get(
-        '${ApiConstants.readUsers}?current_user_id=$currentUserId&search=$encodedSearch',
+        '${ApiConstants.readUsers}?current_user_id=$currentUserId&search=$encodedSearch&page=1&limit=$limit',
       );
 
       // Abaikan respons lama jika sudah ada request pencarian yang lebih baru
       if (requestId != _searchRequestId) return;
 
       final List<dynamic> data = response['data'] ?? [];
-      _discoveredUsers = data.map((item) => UserModel.fromJson(item)).toList();
+      final fetched = data.map((item) => UserModel.fromJson(item)).toList();
+      _discoveredUsers = fetched;
+      _hasMoreUsers = response.containsKey('has_more')
+          ? response['has_more'] == true
+          : fetched.length >= limit;
     } catch (e) {
       if (requestId != _searchRequestId) return;
       _usersErrorMessage = e.toString().replaceFirst('Exception: ', '');
       _discoveredUsers = [];
+      _hasMoreUsers = false;
     } finally {
       if (requestId == _searchRequestId) {
         _isLoadingUsers = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> loadMoreUsers({
+    required int currentUserId,
+    String search = '',
+    int limit = 20,
+  }) async {
+    if (_isLoadingUsers || _isLoadingMoreUsers || !_hasMoreUsers) return;
+
+    final requestId = _searchRequestId;
+    final nextPage = _usersPage + 1;
+    _isLoadingMoreUsers = true;
+    notifyListeners();
+
+    try {
+      final encodedSearch = Uri.encodeQueryComponent(search.trim());
+      final response = await _apiClient.get(
+        '${ApiConstants.readUsers}?current_user_id=$currentUserId&search=$encodedSearch&page=$nextPage&limit=$limit',
+      );
+
+      // Abaikan hasil halaman lanjutan jika query pencarian sudah berubah
+      if (requestId != _searchRequestId) return;
+
+      final List<dynamic> data = response['data'] ?? [];
+      final fetched = data.map((item) => UserModel.fromJson(item)).toList();
+
+      final existingIds = _discoveredUsers.map((u) => u.id).toSet();
+      for (final user in fetched) {
+        if (existingIds.add(user.id)) {
+          _discoveredUsers.add(user);
+        }
+      }
+
+      _usersPage = nextPage;
+      _hasMoreUsers = response.containsKey('has_more')
+          ? response['has_more'] == true
+          : fetched.length >= limit;
+    } catch (_) {
+      // Abaikan kegagalan load more agar daftar yang sudah ada tetap tampil
+    } finally {
+      if (requestId == _searchRequestId) {
+        _isLoadingMoreUsers = false;
         notifyListeners();
       }
     }

@@ -15,31 +15,82 @@ class PostViewModel extends ChangeNotifier {
   final Set<int> _deletingPostIds = {};
   String? _errorMessage;
 
+  int _currentPage = 1;
+  bool _hasMorePosts = true;
+  bool _isLoadingMore = false;
+  String? _loadMoreError;
+
   List<PostModel> get posts => _posts;
   bool get isLoading => _isLoading;
   bool get isSubmitting => _isSubmitting;
   bool isDeletingPost(int postId) => _deletingPostIds.contains(postId);
   String? get errorMessage => _errorMessage;
 
-  Future<void> fetchPosts({int? currentUserId}) async {
+  int get currentPage => _currentPage;
+  bool get hasMorePosts => _hasMorePosts;
+  bool get isLoadingMore => _isLoadingMore;
+  String? get loadMoreError => _loadMoreError;
+
+  Future<void> fetchPosts({int? currentUserId, int limit = 20}) async {
+    _currentPage = 1;
     _isLoading = true;
+    _isLoadingMore = false;
     _errorMessage = null;
+    _loadMoreError = null;
     notifyListeners();
 
     try {
-      String url = ApiConstants.readPosts;
-      if (currentUserId != null) {
-        url += '?user_id=$currentUserId';
-      }
+      final userParam = currentUserId != null ? 'user_id=$currentUserId&' : '';
+      final url = '${ApiConstants.readPosts}?${userParam}page=1&limit=$limit';
 
       final response = await _apiClient.get(url);
       final List<dynamic> data = response['data'] ?? [];
+      final fetched = data.map((item) => PostModel.fromJson(item)).toList();
 
-      _posts = data.map((item) => PostModel.fromJson(item)).toList();
+      _posts = fetched;
+      _hasMorePosts = response.containsKey('has_more')
+          ? response['has_more'] == true
+          : fetched.length >= limit;
     } catch (e) {
       _errorMessage = e.toString().replaceFirst('Exception: ', '');
     } finally {
       _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadMorePosts({int? currentUserId, int limit = 20}) async {
+    if (_isLoading || _isLoadingMore || !_hasMorePosts) return;
+
+    _isLoadingMore = true;
+    _loadMoreError = null;
+    notifyListeners();
+
+    try {
+      final nextPage = _currentPage + 1;
+      final userParam = currentUserId != null ? 'user_id=$currentUserId&' : '';
+      final url =
+          '${ApiConstants.readPosts}?${userParam}page=$nextPage&limit=$limit';
+
+      final response = await _apiClient.get(url);
+      final List<dynamic> data = response['data'] ?? [];
+      final fetched = data.map((item) => PostModel.fromJson(item)).toList();
+
+      final existingIds = _posts.map((p) => p.id).toSet();
+      for (final post in fetched) {
+        if (existingIds.add(post.id)) {
+          _posts.add(post);
+        }
+      }
+
+      _currentPage = nextPage;
+      _hasMorePosts = response.containsKey('has_more')
+          ? response['has_more'] == true
+          : fetched.length >= limit;
+    } catch (e) {
+      _loadMoreError = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      _isLoadingMore = false;
       notifyListeners();
     }
   }

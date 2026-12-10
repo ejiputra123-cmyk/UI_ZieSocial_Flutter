@@ -18,6 +18,7 @@ class SearchUsersView extends StatefulWidget {
 
 class _SearchUsersViewState extends State<SearchUsersView> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   Timer? _debounce;
   final Set<int> _pendingFollowIds = {};
 
@@ -32,6 +33,7 @@ class _SearchUsersViewState extends State<SearchUsersView> {
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadUsers();
     });
@@ -40,8 +42,25 @@ class _SearchUsersViewState extends State<SearchUsersView> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels < position.maxScrollExtent - 250) return;
+
+    final currentUser = context.read<LoginViewModel>().user;
+    final userId = currentUser != null ? int.tryParse(currentUser.id) : null;
+    if (userId == null) return;
+
+    context.read<ProfileViewModel>().loadMoreUsers(
+      currentUserId: userId,
+      search: _searchController.text,
+    );
   }
 
   void _onSearchChanged(String value) {
@@ -176,11 +195,29 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                   color: _primary,
                   onRefresh: () => _loadUsers(_searchController.text),
                   child: ListView.separated(
+                    controller: _scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: users.length,
-                    separatorBuilder: (_, __) =>
+                    itemCount:
+                        users.length + (profileVM.isLoadingMoreUsers ? 1 : 0),
+                    separatorBuilder: (_, _) =>
                         const Divider(height: 1, color: _surfaceContainerLow),
                     itemBuilder: (context, index) {
+                      if (index >= users.length) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Center(
+                            child: SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: _primary,
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
                       final item = users[index];
                       final targetId = int.tryParse(item.id) ?? 0;
                       final isBusy = _pendingFollowIds.contains(targetId);
@@ -245,12 +282,16 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                                     );
                                     if (myId == null) return;
 
+                                    final profileViewModel =
+                                        context.read<ProfileViewModel>();
+                                    final postViewModel =
+                                        context.read<PostViewModel>();
+
                                     setState(() {
                                       _pendingFollowIds.add(targetId);
                                     });
 
-                                    final newStatus = await context
-                                        .read<ProfileViewModel>()
+                                    final newStatus = await profileViewModel
                                         .toggleFollow(
                                           followerId: myId,
                                           followingId: targetId,
@@ -262,12 +303,10 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                                     });
 
                                     if (newStatus != null) {
-                                      context
-                                          .read<PostViewModel>()
-                                          .syncFollowStatus(
-                                            targetId,
-                                            newStatus,
-                                          );
+                                      postViewModel.syncFollowStatus(
+                                        targetId,
+                                        newStatus,
+                                      );
                                     }
                                   },
                             style: ElevatedButton.styleFrom(

@@ -25,6 +25,7 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   int _currentIndex = 0;
+  final ScrollController _feedScrollController = ScrollController();
 
   // Design tokens sesuai konfigurasi Tailwind pada HTML
   static const Color _surface = Color(0xFFFCF9F8);
@@ -46,10 +47,42 @@ class _HomeViewState extends State<HomeView> {
   @override
   void initState() {
     super.initState();
+    _feedScrollController.addListener(_onFeedScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadPosts();
       NotificationRouter.instance.consumePendingIfReady();
     });
+  }
+
+  @override
+  void dispose() {
+    _feedScrollController.removeListener(_onFeedScroll);
+    _feedScrollController.dispose();
+    super.dispose();
+  }
+
+  void _onFeedScroll() {
+    if (!_feedScrollController.hasClients) return;
+    final position = _feedScrollController.position;
+    if (position.pixels < position.maxScrollExtent - 300) return;
+
+    final postVM = context.read<PostViewModel>();
+    if (postVM.isLoading ||
+        postVM.isLoadingMore ||
+        !postVM.hasMorePosts ||
+        postVM.loadMoreError != null) {
+      return;
+    }
+
+    final user = context.read<LoginViewModel>().user;
+    final userId = user != null ? int.tryParse(user.id) : null;
+    postVM.loadMorePosts(currentUserId: userId);
+  }
+
+  void _retryLoadMore() {
+    final user = context.read<LoginViewModel>().user;
+    final userId = user != null ? int.tryParse(user.id) : null;
+    context.read<PostViewModel>().loadMorePosts(currentUserId: userId);
   }
 
   Future<void> _loadPosts() async {
@@ -411,6 +444,7 @@ class _HomeViewState extends State<HomeView> {
       color: _primary,
       onRefresh: _loadPosts,
       child: SingleChildScrollView(
+        controller: _feedScrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 24),
         child: Column(
@@ -472,11 +506,56 @@ class _HomeViewState extends State<HomeView> {
                         return PostCard(key: ValueKey(post.id), post: post);
                       },
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
+                    if (postViewModel.isLoadingMore)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: _primary,
+                          ),
+                        ),
+                      )
+                    else if (postViewModel.loadMoreError != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Column(
+                          children: [
+                            Text(
+                              postViewModel.loadMoreError!,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: _secondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            TextButton(
+                              onPressed: _retryLoadMore,
+                              style: TextButton.styleFrom(
+                                foregroundColor: _primary,
+                                minimumSize: const Size(48, 48),
+                              ),
+                              child: const Text(
+                                'Muat ulang',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
 
                   // Community Delight Teaser Card
-                  _buildCatchUpCard(),
+                  if (!postViewModel.hasMorePosts &&
+                      !postViewModel.isLoading &&
+                      postViewModel.errorMessage == null) ...[
+                    const SizedBox(height: 8),
+                    _buildCatchUpCard(),
+                  ],
                 ],
               ),
             ),
