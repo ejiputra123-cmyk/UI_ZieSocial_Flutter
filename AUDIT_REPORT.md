@@ -12,7 +12,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 
 | Prioritas        | Jumlah Temuan | Sudah Diperbaiki | Belum Diperbaiki | Fokus Utama                                                                                                                                      |
 | ---------------- | ------------: | ---------------: | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Must Fix**     |             9 |                6 |                3 | IDOR / tanpa autentikasi server, upload rentan, FCM sinkron, DDL runtime                                         |
+| **Must Fix**     |             9 |                7 |                2 | IDOR / tanpa autentikasi server, FCM sinkron, DDL runtime                                                        |
 | **Should Fix**   |             7 |                3 |                4 | UI buntu & data dummy, URL ngrok hardcode, inkonsistensi HTML-encoding, duplikasi helper & minim test backend                                    |
 | **Nice to Have** |             2 |                0 |                2 | Widget mati tidak terpakai, duplikasi token warna Design System                                                                                  |
 
@@ -60,7 +60,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 - **Perbaikan:** Hapus `email` dari `users/read.php` dan tampilkan di `profile/read.php` hanya bila `$viewer_id === $user_id`; pindahkan `init_db.php` ke luar webroot; catat error DB ke `error_log()` saja.
 - **Jika diabaikan:** Daftar email seluruh pengguna bisa dipanen bebas, dan struktur tabel/kolom bocor lewat pesan error SQL.
 
-### 6. Upload media rentan: MIME `application/octet-stream` lolos di voice note, `uploads/` tanpa proteksi eksekusi, & file yatim
+### 6. ✅ [Selesai] Upload media rentan: MIME `application/octet-stream` lolos di voice note, `uploads/` tanpa proteksi eksekusi, & file yatim
 
 - **Lokasi:** [`api/messages/create.php#L155-L179`](../../api/messages/create.php#L155-L179), [`api/posts/create.php#L78-L99`](../../api/posts/create.php#L78-L99)
 - **Apa ini:** Handler upload foto postingan, foto DM, dan voice note.
@@ -182,6 +182,6 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Ringkasan Akhir
 
-- **Verdict:** **9 dari 18 temuan (#1, #2, #3, #4, #5, #8, #10, #11, #12)** sudah diperbaiki. Fitur UI/UX Flutter sudah berkembang sangat bagus, tetapi **sisi keamanan & kesiapan produksi backend masih kritis** — perbaiki segera **#6 (upload MIME & proteksi `uploads/`) dan #7 (FCM sinkron)** sebelum dipakai di luar lingkungan demo lokal.
+- **Verdict:** **10 dari 18 temuan (#1, #2, #3, #4, #5, #6, #8, #10, #11, #12)** sudah diperbaiki. Fitur UI/UX Flutter sudah berkembang sangat bagus, tetapi **sisi keamanan & kesiapan produksi backend masih kritis** — perbaiki segera **#7 (FCM sinkron)** sebelum dipakai di luar lingkungan demo lokal.
 - **Lean:** Minimal **-109 baris kode mati** (`AppButton`, `AppTextField`) + **~60 baris duplikasi** (`triggerPusherRest` & konstanta warna) bisa langsung dipangkas.
 - **Not checked:** Eksekusi `flutter analyze` dan `flutter test` sempat berjalan lambat dan dibatalkan sebelum keluar hasil akhirnya; beberapa layar Flutter (`register_view.dart`, `inbox_view.dart`, `profile_view.dart`, `search_users_view.dart`, `comment_bottom_sheet.dart`, `launch_view.dart`) serta konfigurasi Gradle/iOS belum dibaca baris per baris.
