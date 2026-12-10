@@ -525,7 +525,9 @@ class _PostCardState extends State<PostCard>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  widget.post.timeAgo.toUpperCase(),
+                  widget.post.isEdited
+                      ? '${widget.post.timeAgo.toUpperCase()} • Diedit'
+                      : widget.post.timeAgo.toUpperCase(),
                   style: const TextStyle(
                     fontSize: 11,
                     height: 14 / 11,

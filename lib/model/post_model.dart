@@ -12,6 +12,8 @@ class PostModel {
   int commentsCount;
   String caption;
   final String timeAgo;
+  final String? createDate;
+  String? updatedDate;
   bool isLiked;
   bool isBookmarked;
   bool isAuthorFollowed;
@@ -27,10 +29,25 @@ class PostModel {
     required this.commentsCount,
     required this.caption,
     required this.timeAgo,
+    this.createDate,
+    this.updatedDate,
     this.isLiked = false,
     this.isBookmarked = false,
     this.isAuthorFollowed = false,
   });
+
+  bool get isEdited {
+    final updated = updatedDate?.trim();
+    if (updated == null || updated.isEmpty) return false;
+    final created = createDate?.trim();
+    if (created == null || created.isEmpty) return true;
+    final updatedDt = DateTime.tryParse(updated);
+    final createdDt = DateTime.tryParse(created);
+    if (updatedDt != null && createdDt != null) {
+      return !updatedDt.isAtSameMomentAs(createdDt);
+    }
+    return updated != created;
+  }
 
   factory PostModel.fromJson(Map<String, dynamic> json) {
     final author = json['author'] ?? {};
@@ -53,6 +70,8 @@ class PostModel {
       commentsCount: json['comment_count'] ?? 0,
       caption: json['caption'] ?? '',
       timeAgo: _formatDate(json['create_date']),
+      createDate: json['create_date']?.toString(),
+      updatedDate: json['updated_date']?.toString(),
       isLiked: (json['is_liked'] is bool)
           ? json['is_liked']
           : (json['is_liked'] == 1 || json['is_liked'] == '1'),

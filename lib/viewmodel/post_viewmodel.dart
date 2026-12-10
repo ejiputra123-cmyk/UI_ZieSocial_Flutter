@@ -42,7 +42,7 @@ class PostViewModel extends ChangeNotifier {
     }
   }
 
-  Future<bool> updatePost({
+  Future<({String caption, String? imageUrl, String? updatedDate})?> updatePost({
     required int postId,
     required int userId,
     required String caption,
@@ -65,22 +65,33 @@ class PostViewModel extends ChangeNotifier {
       );
 
       final updatedPostData = response['post'];
-      if (updatedPostData != null) {
-        final index = _posts.indexWhere((p) => p.id == postId);
-        if (index != -1) {
-          _posts[index].caption = caption;
-          if (updatedPostData['image'] != null &&
-              updatedPostData['image'].toString().isNotEmpty) {
-            _posts[index].imageUrl = ApiConstants.getImageUrl(
-              updatedPostData['image'],
-            );
-          }
+      final resolvedCaption = updatedPostData?['caption']?.toString() ?? caption;
+      final rawImage = updatedPostData?['image']?.toString();
+      final resolvedImageUrl =
+          (rawImage != null && rawImage.isNotEmpty)
+              ? ApiConstants.getImageUrl(rawImage)
+              : null;
+      final resolvedUpdatedDate =
+          updatedPostData?['updated_date']?.toString() ??
+          DateTime.now().toIso8601String();
+
+      final index = _posts.indexWhere((p) => p.id == postId);
+      if (index != -1) {
+        _posts[index].caption = resolvedCaption;
+        if (resolvedImageUrl != null) {
+          _posts[index].imageUrl = resolvedImageUrl;
         }
+        _posts[index].updatedDate = resolvedUpdatedDate;
       }
-      return true;
+
+      return (
+        caption: resolvedCaption,
+        imageUrl: resolvedImageUrl,
+        updatedDate: resolvedUpdatedDate,
+      );
     } catch (e) {
       _errorMessage = e.toString().replaceFirst('Exception: ', '');
-      return false;
+      return null;
     } finally {
       _isSubmitting = false;
       notifyListeners();

@@ -146,6 +146,38 @@ class ProfileViewModel extends ChangeNotifier {
     }
   }
 
+  // Sinkronisasi hasil edit postingan di halaman Profile
+  void syncEditedPost({
+    required int postId,
+    required String caption,
+    String? imageUrl,
+    String? updatedDate,
+  }) {
+    bool changed = false;
+
+    void updateList(List<PostModel> list) {
+      for (final post in list) {
+        if (post.id == postId) {
+          post.caption = caption;
+          if (imageUrl != null && imageUrl.isNotEmpty) {
+            post.imageUrl = imageUrl;
+          }
+          if (updatedDate != null && updatedDate.isNotEmpty) {
+            post.updatedDate = updatedDate;
+          }
+          changed = true;
+        }
+      }
+    }
+
+    updateList(_userPosts);
+    updateList(_viewedUserPosts);
+
+    if (changed) {
+      notifyListeners();
+    }
+  }
+
   // Toggle Follow / Unfollow Akun
   Future<bool?> toggleFollow({
     required int followerId,
