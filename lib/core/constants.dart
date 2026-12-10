@@ -32,6 +32,7 @@ class ApiConstants {
   static String get readMessages => '$apiBaseUrl/messages/read.php';
   static String get createMessage => '$apiBaseUrl/messages/create.php';
   static String get typing => '$apiBaseUrl/messages/typing.php';
+  static String get pusherAuth => '$apiBaseUrl/messages/pusher_auth.php';
 
   static String? getMediaUrl(String? relativePath) {
     if (relativePath == null) return null;

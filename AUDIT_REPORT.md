@@ -12,7 +12,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 
 | Prioritas        | Jumlah Temuan | Sudah Diperbaiki | Belum Diperbaiki | Fokus Utama                                                                                                                                      |
 | ---------------- | ------------: | ---------------: | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Must Fix**     |             9 |                3 |                6 | IDOR / tanpa autentikasi server, secret & channel publik Pusher, SSL disabled, kebocoran email/error DB, upload rentan, FCM sinkron, DDL runtime |
+| **Must Fix**     |             9 |                4 |                5 | IDOR / tanpa autentikasi server, SSL disabled, kebocoran email/error DB, upload rentan, FCM sinkron, DDL runtime |
 | **Should Fix**   |             7 |                3 |                4 | UI buntu & data dummy, URL ngrok hardcode, inkonsistensi HTML-encoding, duplikasi helper & minim test backend                                    |
 | **Nice to Have** |             2 |                0 |                2 | Widget mati tidak terpakai, duplikasi token warna Design System                                                                                  |
 
@@ -36,7 +36,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 - **Perbaikan:** Kembalikan token acak/JWT saat login & register, kirim di header `Authorization: Bearer <token>`, lalu ambil `$currentUserId` dari validasi token di server — bukan dari input klien.
 - **Jika diabaikan:** Setiap akun, postingan, dan DM di database bisa dibaca dan dimodifikasi oleh siapa saja yang tahu URL server.
 
-### 3. Secret Pusher di-hardcode di PHP & channel DM bersifat publik (bisa disadap)
+### 3. ✅ [Selesai] Secret Pusher di-hardcode di PHP & channel DM bersifat publik (bisa disadap)
 
 - **Lokasi:** [`api/messages/create.php#L226-L230`](../../api/messages/create.php#L226-L230), [`api/messages/typing.php#L68-L72`](../../api/messages/typing.php#L68-L72), [`lib/viewmodel/chat_viewmodel.dart#L60-L72`](lib/viewmodel/chat_viewmodel.dart#L60-L72)
 - **Apa ini:** Integrasi real-time chat dan indikator mengetik memakai Pusher Channels.
@@ -182,6 +182,6 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Ringkasan Akhir
 
-- **Verdict:** **6 dari 18 temuan (#1, #2, #8, #10, #11, #12)** sudah diperbaiki. Fitur UI/UX Flutter sudah berkembang sangat bagus, tetapi **sisi keamanan & kesiapan produksi backend masih kritis** — perbaiki segera **#3 (secret & private channel Pusher), #4 (SSL), #5 (kebocoran email & `init_db.php`), dan #6 (upload MIME & proteksi `uploads/`)** sebelum dipakai di luar lingkungan demo lokal.
+- **Verdict:** **7 dari 18 temuan (#1, #2, #3, #8, #10, #11, #12)** sudah diperbaiki. Fitur UI/UX Flutter sudah berkembang sangat bagus, tetapi **sisi keamanan & kesiapan produksi backend masih kritis** — perbaiki segera **#4 (SSL), #5 (kebocoran email & `init_db.php`), #6 (upload MIME & proteksi `uploads/`), dan #7 (FCM sinkron)** sebelum dipakai di luar lingkungan demo lokal.
 - **Lean:** Minimal **-109 baris kode mati** (`AppButton`, `AppTextField`) + **~60 baris duplikasi** (`triggerPusherRest` & konstanta warna) bisa langsung dipangkas.
 - **Not checked:** Eksekusi `flutter analyze` dan `flutter test` sempat berjalan lambat dan dibatalkan sebelum keluar hasil akhirnya; beberapa layar Flutter (`register_view.dart`, `inbox_view.dart`, `profile_view.dart`, `search_users_view.dart`, `comment_bottom_sheet.dart`, `launch_view.dart`) serta konfigurasi Gradle/iOS belum dibaca baris per baris.

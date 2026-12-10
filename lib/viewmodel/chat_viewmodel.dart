@@ -56,6 +56,20 @@ class ChatViewModel extends ChangeNotifier {
 
   bool isUserTyping(int userId) => _typingUserIds.contains(userId);
 
+  static String privateChatChannel(int userId) => 'private-chat-$userId';
+
+  @visibleForTesting
+  Future<Map<String, dynamic>> authorizePusherChannel(
+    String channelName,
+    String socketId,
+  ) async {
+    final response = await _apiClient.post(
+      ApiConstants.pusherAuth,
+      body: {'channel_name': channelName, 'socket_id': socketId},
+    );
+    return response;
+  }
+
   // --- Pusher Initialization ---
   Future<void> initPusher(int userId) async {
     if (_currentUserId == userId && _isPusherInitialized) return;
@@ -70,15 +84,19 @@ class ChatViewModel extends ChangeNotifier {
           cluster: "ap1",
           onEvent: _onPusherEvent,
           onConnectionStateChange: handleConnectionStateChange,
+          onAuthorizer: (channelName, socketId, options) =>
+              authorizePusherChannel(channelName, socketId),
         );
         _isPusherInitialized = true;
       } else if (previousUserId != null && previousUserId != userId) {
         try {
-          await _pusher.unsubscribe(channelName: 'chat-$previousUserId');
+          await _pusher.unsubscribe(
+            channelName: privateChatChannel(previousUserId),
+          );
         } catch (_) {}
       }
 
-      await _pusher.subscribe(channelName: 'chat-$userId');
+      await _pusher.subscribe(channelName: privateChatChannel(userId));
       await _pusher.connect();
     } catch (e) {
       debugPrint("Pusher Init Error: $e");
@@ -310,7 +328,9 @@ class ChatViewModel extends ChangeNotifier {
 
     try {
       if (_currentUserId != null) {
-        await _pusher.unsubscribe(channelName: 'chat-$_currentUserId');
+        await _pusher.unsubscribe(
+          channelName: privateChatChannel(_currentUserId!),
+        );
       }
       await _pusher.disconnect();
     } catch (_) {}
