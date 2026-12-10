@@ -13,7 +13,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 | Prioritas        | Jumlah Temuan | Sudah Diperbaiki | Belum Diperbaiki | Fokus Utama                                                                                                                                      |
 | ---------------- | ------------: | ---------------: | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Must Fix**     |             9 |                9 |                0 | Semua temuan kritis selesai                                                                                      |
-| **Should Fix**   |             7 |                3 |                4 | UI buntu & data dummy, URL ngrok hardcode, inkonsistensi HTML-encoding, duplikasi helper & minim test backend                                    |
+| **Should Fix**   |             7 |                4 |                3 | URL ngrok hardcode, inkonsistensi HTML-encoding, duplikasi helper & minim test backend                                                           |
 | **Nice to Have** |             2 |                0 |                2 | Widget mati tidak terpakai, duplikasi token warna Design System                                                                                  |
 
 ---
@@ -126,7 +126,7 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 - **Perbaikan:** Simpan token/user ke storage lokal (`flutter_secure_storage` atau `shared_preferences`), lalu cek di `LaunchView` untuk langsung masuk ke `HomeView`.
 - **Jika diabaikan:** Pengalaman harian sangat mengganggu dan deep-link notifikasi tidak mulus.
 
-### 13. Tombol UI buntu (_dead controls_) & fitur palsu di layar utama
+### 13. ✅ [Selesai] Tombol UI buntu (_dead controls_) & fitur palsu di layar utama
 
 - **Lokasi:** [`lib/view/login_view.dart#L260`](lib/view/login_view.dart#L260), [`lib/view/login_view.dart#L355-L367`](lib/view/login_view.dart#L355-L367), [`lib/widget/post_card.dart#L491-L518`](lib/widget/post_card.dart#L491-L518), [`lib/widget/stories_section.dart#L26-L62`](lib/widget/stories_section.dart#L26-L62), [`lib/view/home_view.dart#L43-L44`](lib/view/home_view.dart#L43-L44)
 - **Apa ini:** `Forgot password?`, `Continue with Google/Apple`, tombol `Share`, `Bookmark`, `StoriesSection`, dan `_brandLogoUrl`.
@@ -182,6 +182,6 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Ringkasan Akhir
 
-- **Verdict:** **12 dari 18 temuan (#1–#12)** sudah diperbaiki — seluruh **9/9 temuan Must Fix** telah tuntas. Lanjutkan pembersihan pada kategori Should Fix (#13–#16) dan Nice to Have (#17–#18) sesuai prioritas.
+- **Verdict:** **13 dari 18 temuan (#1–#13)** sudah diperbaiki — seluruh **9/9 temuan Must Fix** telah tuntas. Lanjutkan pembersihan pada kategori Should Fix (#14–#16) dan Nice to Have (#17–#18) sesuai prioritas.
 - **Lean:** Minimal **-109 baris kode mati** (`AppButton`, `AppTextField`) + **~60 baris duplikasi** (`triggerPusherRest` & konstanta warna) bisa langsung dipangkas.
 - **Not checked:** Eksekusi `flutter analyze` dan `flutter test` sempat berjalan lambat dan dibatalkan sebelum keluar hasil akhirnya; beberapa layar Flutter (`register_view.dart`, `inbox_view.dart`, `profile_view.dart`, `search_users_view.dart`, `comment_bottom_sheet.dart`, `launch_view.dart`) serta konfigurasi Gradle/iOS belum dibaca baris per baris.

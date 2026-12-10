@@ -459,60 +459,28 @@ class _PostCardState extends State<PostCard>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        // Like Button
-                        GestureDetector(
-                          onTap: _onButtonLike,
-                          behavior: HitTestBehavior.opaque,
-                          child: Icon(
-                            widget.post.isLiked
-                                ? Icons.favorite
-                                : Icons.favorite_border,
-                            size: 24,
-                            color: widget.post.isLiked ? _error : _onSurface,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        // Comment Button
-                        GestureDetector(
-                          onTap: _openComments,
-                          behavior: HitTestBehavior.opaque,
-                          child: const Icon(
-                            Icons.chat_bubble_outline,
-                            size: 24,
-                            color: _onSurface,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        // Share / Send Button
-                        GestureDetector(
-                          onTap: () {},
-                          behavior: HitTestBehavior.opaque,
-                          child: const Icon(
-                            Icons.send_outlined,
-                            size: 24,
-                            color: _onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
-                    // Bookmark Button
+                    // Like Button
                     GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          widget.post.isBookmarked = !widget.post.isBookmarked;
-                        });
-                      },
+                      onTap: _onButtonLike,
                       behavior: HitTestBehavior.opaque,
                       child: Icon(
-                        widget.post.isBookmarked
-                            ? Icons.bookmark
-                            : Icons.bookmark_border,
+                        widget.post.isLiked
+                            ? Icons.favorite
+                            : Icons.favorite_border,
                         size: 24,
-                        color: widget.post.isBookmarked ? _primary : _onSurface,
+                        color: widget.post.isLiked ? _error : _onSurface,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    // Comment Button
+                    GestureDetector(
+                      onTap: _openComments,
+                      behavior: HitTestBehavior.opaque,
+                      child: const Icon(
+                        Icons.chat_bubble_outline,
+                        size: 24,
+                        color: _onSurface,
                       ),
                     ),
                   ],

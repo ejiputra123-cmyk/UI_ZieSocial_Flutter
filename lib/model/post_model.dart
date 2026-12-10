@@ -15,7 +15,6 @@ class PostModel {
   final String? createDate;
   String? updatedDate;
   bool isLiked;
-  bool isBookmarked;
   bool isAuthorFollowed;
 
   PostModel({
@@ -32,7 +31,6 @@ class PostModel {
     this.createDate,
     this.updatedDate,
     this.isLiked = false,
-    this.isBookmarked = false,
     this.isAuthorFollowed = false,
   });
 
@@ -75,7 +73,6 @@ class PostModel {
       isLiked: (json['is_liked'] is bool)
           ? json['is_liked']
           : (json['is_liked'] == 1 || json['is_liked'] == '1'),
-      isBookmarked: false,
       isAuthorFollowed: (author['is_followed'] is bool)
           ? author['is_followed'] as bool
           : (author['is_followed'] == 1 || author['is_followed'] == '1'),

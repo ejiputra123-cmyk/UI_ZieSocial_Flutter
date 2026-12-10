@@ -14,7 +14,6 @@ import 'package:ziesocial/viewmodel/login_viewmodel.dart';
 import 'package:ziesocial/viewmodel/post_viewmodel.dart';
 import 'package:ziesocial/viewmodel/profile_viewmodel.dart';
 import 'package:ziesocial/widget/post_card.dart';
-import 'package:ziesocial/widget/stories_section.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -40,9 +39,6 @@ class _HomeViewState extends State<HomeView> {
   static const Color _primaryFixed = Color(0xFFE4DFFF);
   static const Color _onPrimary = Color(0xFFFFFFFF);
   static const Color _error = Color(0xFFBA1A1A);
-
-  static const String _brandLogoUrl =
-      'https://lh3.googleusercontent.com/aida/ALJJyrAfMs2ItwwCkd5S8GKnTKuYjyXKj8uj6XczHo5Kkahl1P0R2pCUqhdIyBuBiUKT0MAjFiZVsByNRJTFtlf7FuouANoUWjcAeNwiF9hxaWgN-0B81jMz39JlOwWlxmNMUSmZsj1llNc0BrxSoFljE0s7zrcnmc9D9QNWoNVIcmcTMssBiMeN3cg27oQvhb4wKfEzKaWwoH-z6RCVc3_5Win7EN8-OpOoPS5z6Ld-Iy7wmg';
 
   @override
   void initState() {
@@ -169,31 +165,27 @@ class _HomeViewState extends State<HomeView> {
                   behavior: HitTestBehavior.opaque,
                   child: Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          _brandLogoUrl,
-                          height: 32,
-                          width: 32,
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: _primaryContainer,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                alignment: Alignment.center,
-                                child: const Text(
-                                  'z',
-                                  style: TextStyle(
-                                    color: _onPrimary,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [_primary, _primaryContainer],
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'z',
+                          style: TextStyle(
+                            color: _onPrimary,
+                            fontSize: 18,
+                            height: 1.0,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.4,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -461,12 +453,9 @@ class _HomeViewState extends State<HomeView> {
       child: SingleChildScrollView(
         controller: _feedScrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: const EdgeInsets.only(top: 16, bottom: 24),
         child: Column(
           children: [
-            // Stories Tray
-            const StoriesSection(),
-
             // Feed Section
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
