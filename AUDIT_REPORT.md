@@ -12,7 +12,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 
 | Prioritas        | Jumlah Temuan | Sudah Diperbaiki | Belum Diperbaiki | Fokus Utama                                                                                                                                      |
 | ---------------- | ------------: | ---------------: | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Must Fix**     |             9 |                5 |                4 | IDOR / tanpa autentikasi server, kebocoran email/error DB, upload rentan, FCM sinkron, DDL runtime               |
+| **Must Fix**     |             9 |                6 |                3 | IDOR / tanpa autentikasi server, upload rentan, FCM sinkron, DDL runtime                                         |
 | **Should Fix**   |             7 |                3 |                4 | UI buntu & data dummy, URL ngrok hardcode, inkonsistensi HTML-encoding, duplikasi helper & minim test backend                                    |
 | **Nice to Have** |             2 |                0 |                2 | Widget mati tidak terpakai, duplikasi token warna Design System                                                                                  |
 
@@ -52,7 +52,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 - **Perbaikan:** Konfigurasikan `curl.cainfo` (`cacert.pem`) di `php.ini` XAMPP, lalu hapus kedua opsi tersebut dari kode PHP.
 - **Jika diabaikan:** Koneksi ke Google & Pusher rentan penyadapan _Man-in-the-Middle_ (MITM) sehingga token OAuth2 dan isi pesan bisa dicuri.
 
-### 5. Kebocoran data email publik, error DB mentah, & `init_db.php` terbuka di webroot
+### 5. ✅ [Selesai] Kebocoran data email publik, error DB mentah, & `init_db.php` terbuka di webroot
 
 - **Lokasi:** [`api/users/read.php#L51-L62`](../../api/users/read.php#L51-L62), [`api/profile/read.php#L98-L109`](../../api/profile/read.php#L98-L109), [`config/Database.php#L16-L18`](../../config/Database.php#L16-L18), [`init_db.php#L1-L112`](../../init_db.php#L1-L112)
 - **Apa ini:** Endpoint pembacaan user/profil dan skrip setup awal database.
@@ -182,6 +182,6 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Ringkasan Akhir
 
-- **Verdict:** **8 dari 18 temuan (#1, #2, #3, #4, #8, #10, #11, #12)** sudah diperbaiki. Fitur UI/UX Flutter sudah berkembang sangat bagus, tetapi **sisi keamanan & kesiapan produksi backend masih kritis** — perbaiki segera **#5 (kebocoran email & `init_db.php`), #6 (upload MIME & proteksi `uploads/`), dan #7 (FCM sinkron)** sebelum dipakai di luar lingkungan demo lokal.
+- **Verdict:** **9 dari 18 temuan (#1, #2, #3, #4, #5, #8, #10, #11, #12)** sudah diperbaiki. Fitur UI/UX Flutter sudah berkembang sangat bagus, tetapi **sisi keamanan & kesiapan produksi backend masih kritis** — perbaiki segera **#6 (upload MIME & proteksi `uploads/`) dan #7 (FCM sinkron)** sebelum dipakai di luar lingkungan demo lokal.
 - **Lean:** Minimal **-109 baris kode mati** (`AppButton`, `AppTextField`) + **~60 baris duplikasi** (`triggerPusherRest` & konstanta warna) bisa langsung dipangkas.
 - **Not checked:** Eksekusi `flutter analyze` dan `flutter test` sempat berjalan lambat dan dibatalkan sebelum keluar hasil akhirnya; beberapa layar Flutter (`register_view.dart`, `inbox_view.dart`, `profile_view.dart`, `search_users_view.dart`, `comment_bottom_sheet.dart`, `launch_view.dart`) serta konfigurasi Gradle/iOS belum dibaca baris per baris.
