@@ -272,4 +272,62 @@ void main() {
       ),
     );
   });
+
+  test('injects Authorization Bearer token across get, post, upload, and uploadOptional', () async {
+    final file = await createTempSampleFile();
+    final capturedAuthHeaders = <String>[];
+
+    final client = ApiClient(
+      client: _MockHttpClient((request) async {
+        capturedAuthHeaders.add(request.headers['Authorization'] ?? '');
+        return _jsonStreamedResponse(200, '{"status":"ok"}');
+      }),
+    )..setAuthToken('secret-token-123');
+    addTearDown(client.close);
+
+    await client.get('https://example.test/api/posts/read.php');
+    await client.post('https://example.test/api/likes/toggle.php', body: {'post_id': 1});
+    await client.upload(
+      'https://example.test/api/posts/create.php',
+      filePath: file.path,
+      fieldName: 'image',
+    );
+    await client.uploadOptional(
+      'https://example.test/api/posts/update.php',
+      fields: {'id': '1'},
+    );
+
+    expect(capturedAuthHeaders, [
+      'Bearer secret-token-123',
+      'Bearer secret-token-123',
+      'Bearer secret-token-123',
+      'Bearer secret-token-123',
+    ]);
+  });
+
+  test('triggers onUnauthorized on 401 only when Bearer token was sent', () async {
+    var unauthorizedCalls = 0;
+    final client = ApiClient(
+      client: _MockHttpClient(
+        (_) async => _jsonStreamedResponse(401, '{"message":"Unauthorized"}'),
+      ),
+      onUnauthorized: () => unauthorizedCalls++,
+    );
+    addTearDown(client.close);
+
+    // Without token (e.g. failed login password) -> should NOT trigger onUnauthorized
+    await expectLater(
+      client.post('https://example.test/api/auth/login.php'),
+      throwsA(isA<Exception>()),
+    );
+    expect(unauthorizedCalls, 0);
+
+    // With token -> MUST trigger onUnauthorized
+    client.setAuthToken('expired-token');
+    await expectLater(
+      client.get('https://example.test/api/posts/read.php'),
+      throwsA(isA<Exception>()),
+    );
+    expect(unauthorizedCalls, 1);
+  });
 }

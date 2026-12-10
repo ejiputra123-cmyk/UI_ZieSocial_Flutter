@@ -116,8 +116,9 @@ class _HomeViewState extends State<HomeView> {
     final navigator = Navigator.of(context);
     final userId = loginVM.user != null ? int.tryParse(loginVM.user!.id) : null;
 
+    // Bersihkan FCM token sebelum Bearer token direvoke di logout()
     try {
-      NotificationService.instance.clearTokenFromServer(userId);
+      await NotificationService.instance.clearTokenFromServer(userId);
     } catch (_) {}
     NotificationRouter.instance.clearPending();
     chatVM.disconnectPusher();

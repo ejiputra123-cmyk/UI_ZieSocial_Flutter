@@ -17,33 +17,35 @@ import 'package:ziesocial/viewmodel/profile_viewmodel.dart';
 import 'package:ziesocial/viewmodel/register_viewmodel.dart';
 
 class _FakeSessionStorage implements SessionStorage {
-  UserModel? storedUser;
+  AuthSession? storedSession;
   bool shouldThrowOnLoad = false;
   int clearCalls = 0;
 
-  _FakeSessionStorage({this.storedUser});
+  _FakeSessionStorage({this.storedSession});
 
   @override
-  Future<void> saveUser(UserModel user) async {
-    storedUser = user;
+  Future<void> saveSession(AuthSession session) async {
+    storedSession = session;
   }
 
   @override
-  Future<UserModel?> loadUser() async {
+  Future<AuthSession?> loadSession() async {
     if (shouldThrowOnLoad) {
       throw Exception('Storage read error');
     }
-    return storedUser;
+    return storedSession;
   }
 
   @override
   Future<void> clear() async {
     clearCalls++;
-    storedUser = null;
+    storedSession = null;
   }
 }
 
 class _FakeAuthApiClient extends ApiClient {
+  final List<String> postUrls = [];
+
   @override
   Future<Map<String, dynamic>> get(
     String url, {
@@ -66,10 +68,14 @@ class _FakeAuthApiClient extends ApiClient {
     Map<String, String>? headers,
     Duration? timeout,
   }) async {
+    postUrls.add(url);
     if (url.contains('login.php')) {
-      return {'user': _sampleUser().toJson()};
+      return {
+        'token': 'token-from-server-abc',
+        'user': _sampleUser().toJson(),
+      };
     }
-    return {'status': 'ok'};
+    return {'status': 'success'};
   }
 }
 
@@ -106,72 +112,90 @@ void main() {
   });
 
   test(
-    'SharedPrefsSessionStorage saves, loads, and clears corrupt or invalid data safely',
+    'SharedPrefsSessionStorage saves, loads user+token, clears corrupt JSON, and migrates legacy tokenless session',
     () async {
       SharedPreferences.setMockInitialValues({});
       final storage = SharedPrefsSessionStorage();
 
-      expect(await storage.loadUser(), isNull);
+      expect(await storage.loadSession(), isNull);
 
       final user = _sampleUser();
-      await storage.saveUser(user);
-      final restored = await storage.loadUser();
+      await storage.saveSession(AuthSession(user: user, token: 'tok-xyz'));
+      final restored = await storage.loadSession();
       expect(restored, isNotNull);
-      expect(restored!.id, '7');
-      expect(restored.username, 'alexandra');
-      expect(restored.bio, 'Product designer & photographer');
+      expect(restored!.token, 'tok-xyz');
+      expect(restored.user.id, '7');
+      expect(restored.user.username, 'alexandra');
+      expect(restored.user.bio, 'Product designer & photographer');
 
-      // Corrupt JSON
+      // Legacy session format (without token wrapper) -> cleared & returns null
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(SharedPrefsSessionStorage.sessionKey, '{broken');
-      expect(await storage.loadUser(), isNull);
-      expect(prefs.getString(SharedPrefsSessionStorage.sessionKey), isNull);
-
-      // Invalid user id ('0')
       await prefs.setString(
         SharedPrefsSessionStorage.sessionKey,
-        '{"id":"0","username":"bad"}',
+        '{"id":"7","username":"alexandra"}',
       );
-      expect(await storage.loadUser(), isNull);
+      expect(await storage.loadSession(), isNull);
+      expect(prefs.getString(SharedPrefsSessionStorage.sessionKey), isNull);
+
+      // Corrupt JSON
+      await prefs.setString(SharedPrefsSessionStorage.sessionKey, '{broken');
+      expect(await storage.loadSession(), isNull);
+      expect(prefs.getString(SharedPrefsSessionStorage.sessionKey), isNull);
+
+      // Invalid user id ('0') even with token
+      await prefs.setString(
+        SharedPrefsSessionStorage.sessionKey,
+        '{"token":"tok","user":{"id":"0","username":"bad"}}',
+      );
+      expect(await storage.loadSession(), isNull);
       expect(prefs.getString(SharedPrefsSessionStorage.sessionKey), isNull);
     },
   );
 
   test(
-    'LoginViewModel persists on login/updateUser, restores session, handles errors, and clears on logout',
+    'LoginViewModel sets authToken on login/restoreSession, preserves token on updateUser, and clears on logout',
     () async {
       final api = _FakeAuthApiClient();
       final storage = _FakeSessionStorage();
 
-      // Login saves user to storage
+      // Login sets token on ApiClient and saves AuthSession
       final loginVM = LoginViewModel(api, sessionStorage: storage);
       final ok = await loginVM.login(
         email: 'alexandra@ziesocial.test',
         password: 'secret',
       );
       expect(ok, isTrue);
-      expect(storage.storedUser?.id, '7');
+      expect(api.authToken, 'token-from-server-abc');
+      expect(storage.storedSession?.token, 'token-from-server-abc');
+      expect(storage.storedSession?.user.id, '7');
 
-      // Fresh ViewModel restores session
-      final restoredVM = LoginViewModel(api, sessionStorage: storage);
+      // Fresh ApiClient + LoginViewModel restores user and Bearer token
+      final freshApi = _FakeAuthApiClient();
+      final restoredVM = LoginViewModel(freshApi, sessionStorage: storage);
       expect(await restoredVM.restoreSession(), isTrue);
       expect(restoredVM.user?.username, 'alexandra');
+      expect(restoredVM.token, 'token-from-server-abc');
+      expect(freshApi.authToken, 'token-from-server-abc');
 
-      // updateUser updates persisted user
+      // updateUser preserves token while updating user fields
       final renamed = _sampleUser(name: 'Alexandra Tan');
       restoredVM.updateUser(renamed);
       await Future<void>.delayed(Duration.zero);
-      expect(storage.storedUser?.name, 'Alexandra Tan');
+      expect(storage.storedSession?.user.name, 'Alexandra Tan');
+      expect(storage.storedSession?.token, 'token-from-server-abc');
 
-      // logout clears user and storage
+      // logout calls server logout, clears ApiClient token, user, and storage
       await restoredVM.logout();
+      expect(freshApi.postUrls.any((u) => u.contains('logout.php')), isTrue);
+      expect(freshApi.authToken, isNull);
       expect(restoredVM.user, isNull);
-      expect(storage.storedUser, isNull);
+      expect(restoredVM.token, isNull);
+      expect(storage.storedSession, isNull);
       expect(storage.clearCalls, 1);
 
       // restoreSession handles storage exception gracefully
       final brokenStorage = _FakeSessionStorage()..shouldThrowOnLoad = true;
-      final brokenVM = LoginViewModel(api, sessionStorage: brokenStorage);
+      final brokenVM = LoginViewModel(freshApi, sessionStorage: brokenStorage);
       expect(await brokenVM.restoreSession(), isFalse);
       expect(brokenVM.user, isNull);
     },
@@ -199,14 +223,16 @@ void main() {
   }
 
   testWidgets(
-    'LaunchView routes to HomeView when valid session exists',
+    'LaunchView routes to HomeView when valid AuthSession exists',
     (tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final storage = _FakeSessionStorage(storedUser: _sampleUser());
+      final storage = _FakeSessionStorage(
+        storedSession: AuthSession(user: _sampleUser(), token: 'valid-tok'),
+      );
       await tester.pumpWidget(buildLaunchHarness(storage: storage));
 
       expect(find.text('ziesocial'), findsOneWidget);
@@ -227,7 +253,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final storage = _FakeSessionStorage(storedUser: null);
+      final storage = _FakeSessionStorage(storedSession: null);
       await tester.pumpWidget(buildLaunchHarness(storage: storage));
 
       await tester.pump(const Duration(milliseconds: 350));

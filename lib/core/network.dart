@@ -9,15 +9,52 @@ class ApiClient {
   final Duration defaultTimeout;
   final Duration defaultUploadTimeout;
 
+  String? _authToken;
+  void Function()? onUnauthorized;
+
   ApiClient({
     http.Client? client,
     this.defaultTimeout = const Duration(seconds: 15),
     this.defaultUploadTimeout = const Duration(seconds: 30),
+    this.onUnauthorized,
   }) : _client = client ?? http.Client();
+
+  String? get authToken => _authToken;
+
+  void setAuthToken(String? token) {
+    final trimmed = token?.trim();
+    _authToken = (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
 
   void close() => _client.close();
 
-  Map<String, dynamic> _handleResponse(http.Response response) {
+  Map<String, String> _buildHeaders(
+    Map<String, String>? headers, {
+    bool includeJsonContentType = true,
+  }) {
+    final merged = <String, String>{
+      if (includeJsonContentType) 'Content-Type': 'application/json',
+      ...?headers,
+    };
+
+    final hasExplicitAuth = merged.keys.any(
+      (k) => k.toLowerCase() == 'authorization',
+    );
+    if (!hasExplicitAuth && _authToken != null && _authToken!.isNotEmpty) {
+      merged['Authorization'] = 'Bearer $_authToken';
+    }
+
+    return merged;
+  }
+
+  Map<String, dynamic> _handleResponse(
+    http.Response response, {
+    required bool hadAuthToken,
+  }) {
+    if (response.statusCode == 401 && hadAuthToken) {
+      onUnauthorized?.call();
+    }
+
     final rawBody = response.body.trim();
     dynamic data;
 
@@ -44,10 +81,11 @@ class ApiClient {
   Future<Map<String, dynamic>> _execute(
     Future<http.Response> Function() action, {
     required Duration timeout,
+    required bool hadAuthToken,
   }) async {
     try {
       final response = await action().timeout(timeout);
-      return _handleResponse(response);
+      return _handleResponse(response, hadAuthToken: hadAuthToken);
     } on TimeoutException {
       throw Exception(
         'Koneksi timeout. Server terlalu lama merespons, silakan coba lagi.',
@@ -65,10 +103,22 @@ class ApiClient {
     http.MultipartRequest request, {
     required Duration timeout,
   }) {
-    return _execute(() async {
-      final streamedResponse = await _client.send(request);
-      return http.Response.fromStream(streamedResponse);
-    }, timeout: timeout);
+    final headers = _buildHeaders(null, includeJsonContentType: false);
+    if (headers.isNotEmpty) {
+      request.headers.addAll(headers);
+    }
+    final hadAuthToken = request.headers.keys.any(
+      (k) => k.toLowerCase() == 'authorization',
+    );
+
+    return _execute(
+      () async {
+        final streamedResponse = await _client.send(request);
+        return http.Response.fromStream(streamedResponse);
+      },
+      timeout: timeout,
+      hadAuthToken: hadAuthToken,
+    );
   }
 
   Future<Map<String, dynamic>> get(
@@ -76,12 +126,14 @@ class ApiClient {
     Map<String, String>? headers,
     Duration? timeout,
   }) {
+    final mergedHeaders = _buildHeaders(headers);
+    final hadAuthToken = mergedHeaders.keys.any(
+      (k) => k.toLowerCase() == 'authorization',
+    );
     return _execute(
-      () => _client.get(
-        Uri.parse(url),
-        headers: {'Content-Type': 'application/json', ...?headers},
-      ),
+      () => _client.get(Uri.parse(url), headers: mergedHeaders),
       timeout: timeout ?? defaultTimeout,
+      hadAuthToken: hadAuthToken,
     );
   }
 
@@ -91,13 +143,18 @@ class ApiClient {
     Map<String, String>? headers,
     Duration? timeout,
   }) {
+    final mergedHeaders = _buildHeaders(headers);
+    final hadAuthToken = mergedHeaders.keys.any(
+      (k) => k.toLowerCase() == 'authorization',
+    );
     return _execute(
       () => _client.post(
         Uri.parse(url),
-        headers: {'Content-Type': 'application/json', ...?headers},
+        headers: mergedHeaders,
         body: jsonEncode(body),
       ),
       timeout: timeout ?? defaultTimeout,
+      hadAuthToken: hadAuthToken,
     );
   }
 

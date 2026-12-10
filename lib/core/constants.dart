@@ -7,6 +7,7 @@ class ApiConstants {
   static String get apiBaseUrl => '$baseUrl/api';
 
   static String get login => '$apiBaseUrl/auth/login.php';
+  static String get logout => '$apiBaseUrl/auth/logout.php';
   static String get register => '$apiBaseUrl/auth/register.php';
   static String get updateFcmToken => '$apiBaseUrl/auth/update_fcm_token.php';
   static String get createPost => '$apiBaseUrl/posts/create.php';

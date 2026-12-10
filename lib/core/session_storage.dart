@@ -3,9 +3,16 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ziesocial/model/user_model.dart';
 
+class AuthSession {
+  final UserModel user;
+  final String token;
+
+  const AuthSession({required this.user, required this.token});
+}
+
 abstract class SessionStorage {
-  Future<void> saveUser(UserModel user);
-  Future<UserModel?> loadUser();
+  Future<void> saveSession(AuthSession session);
+  Future<AuthSession?> loadSession();
   Future<void> clear();
 }
 
@@ -19,13 +26,17 @@ class SharedPrefsSessionStorage implements SessionStorage {
   }) : _prefsProvider = prefsProvider ?? SharedPreferences.getInstance;
 
   @override
-  Future<void> saveUser(UserModel user) async {
+  Future<void> saveSession(AuthSession session) async {
     final prefs = await _prefsProvider();
-    await prefs.setString(sessionKey, jsonEncode(user.toJson()));
+    final payload = {
+      'token': session.token,
+      'user': session.user.toJson(),
+    };
+    await prefs.setString(sessionKey, jsonEncode(payload));
   }
 
   @override
-  Future<UserModel?> loadUser() async {
+  Future<AuthSession?> loadSession() async {
     try {
       final prefs = await _prefsProvider();
       final raw = prefs.getString(sessionKey);
@@ -37,14 +48,22 @@ class SharedPrefsSessionStorage implements SessionStorage {
         return null;
       }
 
-      final user = UserModel.fromJson(Map<String, dynamic>.from(decoded));
+      // Sesi lama tanpa token dianggap kadaluwarsa agar user login ulang & memperoleh Bearer token
+      final token = decoded['token']?.toString().trim() ?? '';
+      final rawUser = decoded['user'];
+      if (token.isEmpty || rawUser is! Map) {
+        await clear();
+        return null;
+      }
+
+      final user = UserModel.fromJson(Map<String, dynamic>.from(rawUser));
       final parsedId = int.tryParse(user.id.trim());
       if (parsedId == null || parsedId <= 0) {
         await clear();
         return null;
       }
 
-      return user;
+      return AuthSession(user: user, token: token);
     } catch (_) {
       await clear();
       return null;

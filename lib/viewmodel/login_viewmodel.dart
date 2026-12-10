@@ -15,36 +15,43 @@ class LoginViewModel extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   UserModel? _user;
+  String? _token;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   UserModel? get user => _user;
+  String? get token => _token;
 
-  Future<void> _persistUserSafely(UserModel user) async {
+  Future<void> _persistSessionSafely(AuthSession session) async {
     try {
-      await sessionStorage?.saveUser(user);
+      await sessionStorage?.saveSession(session);
     } catch (e) {
       debugPrint('Save Session Error: $e');
     }
   }
 
   Future<bool> restoreSession() async {
-    if (_user != null) {
+    if (_user != null && _token != null && _token!.isNotEmpty) {
       final currentId = int.tryParse(_user!.id.trim());
-      if (currentId != null && currentId > 0) return true;
+      if (currentId != null && currentId > 0) {
+        _apiClient.setAuthToken(_token);
+        return true;
+      }
     }
 
     try {
-      final saved = await sessionStorage?.loadUser();
-      if (saved == null) return false;
+      final session = await sessionStorage?.loadSession();
+      if (session == null) return false;
 
-      final parsedId = int.tryParse(saved.id.trim());
-      if (parsedId == null || parsedId <= 0) {
+      final parsedId = int.tryParse(session.user.id.trim());
+      if (parsedId == null || parsedId <= 0 || session.token.trim().isEmpty) {
         await sessionStorage?.clear();
         return false;
       }
 
-      _user = saved;
+      _user = session.user;
+      _token = session.token;
+      _apiClient.setAuthToken(_token);
       notifyListeners();
       return true;
     } catch (e) {
@@ -64,8 +71,16 @@ class LoginViewModel extends ChangeNotifier {
         ApiConstants.login,
         body: {'email': email, 'password': password},
       );
-      _user = UserModel.fromJson(response['user']);
-      await _persistUserSafely(_user!);
+      final token = response['token']?.toString().trim() ?? '';
+      if (token.isEmpty) {
+        throw Exception('Token autentikasi tidak diterima dari server.');
+      }
+
+      final user = UserModel.fromJson(response['user']);
+      _user = user;
+      _token = token;
+      _apiClient.setAuthToken(token);
+      await _persistSessionSafely(AuthSession(user: user, token: token));
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceFirst('Exception: ', '');
@@ -80,12 +95,34 @@ class LoginViewModel extends ChangeNotifier {
   void updateUser(UserModel updatedUser) {
     _user = updatedUser;
     notifyListeners();
-    unawaited(_persistUserSafely(updatedUser));
+    final activeToken = _token;
+    if (activeToken != null && activeToken.isNotEmpty) {
+      unawaited(
+        _persistSessionSafely(
+          AuthSession(user: updatedUser, token: activeToken),
+        ),
+      );
+    }
   }
 
-  Future<void> logout() async {
+  Future<void> logout({bool callServer = true}) async {
+    final activeToken = _token;
+    if (callServer && activeToken != null && activeToken.isNotEmpty) {
+      try {
+        await _apiClient.post(
+          ApiConstants.logout,
+          timeout: const Duration(seconds: 5),
+        );
+      } catch (e) {
+        debugPrint('Server Logout Error: $e');
+      }
+    }
+
     _user = null;
+    _token = null;
+    _apiClient.setAuthToken(null);
     notifyListeners();
+
     try {
       await sessionStorage?.clear();
     } catch (e) {

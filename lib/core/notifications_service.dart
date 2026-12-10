@@ -27,10 +27,15 @@ class NotificationService {
 
   static final NotificationService instance = NotificationService._();
 
-  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  FirebaseMessaging get _messaging => FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
-  final ApiClient _apiClient = ApiClient();
+  ApiClient _apiClient = ApiClient();
+
+  /// Hubungkan instance ApiClient utama agar request FCM membawa Bearer token.
+  void configureApiClient(ApiClient apiClient) {
+    _apiClient = apiClient;
+  }
 
   static const AndroidNotificationChannel _messagesChannel =
       AndroidNotificationChannel(

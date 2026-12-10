@@ -8,6 +8,7 @@ import 'package:ziesocial/core/notification_router.dart';
 import 'package:ziesocial/core/notifications_service.dart';
 import 'package:ziesocial/core/session_storage.dart';
 import 'package:ziesocial/view/launch_view.dart';
+import 'package:ziesocial/view/login_view.dart';
 import 'package:ziesocial/viewmodel/chat_viewmodel.dart';
 import 'package:ziesocial/viewmodel/comment_viewmodel.dart';
 import 'package:ziesocial/viewmodel/create_post_viewmodel.dart';
@@ -31,22 +32,47 @@ Future<void> main() async {
   }
 
   final apiClient = ApiClient();
+  NotificationService.instance.configureApiClient(apiClient);
+
+  final loginViewModel = LoginViewModel(
+    apiClient,
+    sessionStorage: SharedPrefsSessionStorage(),
+  );
+  final profileViewModel = ProfileViewModel(apiClient);
+  final chatViewModel = ChatViewModel(apiClient);
+
+  bool isHandlingUnauthorized = false;
+  apiClient.onUnauthorized = () {
+    if (isHandlingUnauthorized) return;
+    isHandlingUnauthorized = true;
+    unawaited(() async {
+      try {
+        NotificationRouter.instance.clearPending();
+        await chatViewModel.disconnectPusher();
+        profileViewModel.reset();
+        await loginViewModel.logout(callServer: false);
+
+        NotificationRouter.instance.navigatorKey.currentState
+            ?.pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => const LoginView()),
+              (_) => false,
+            );
+      } finally {
+        isHandlingUnauthorized = false;
+      }
+    }());
+  };
 
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => LoginViewModel(
-            apiClient,
-            sessionStorage: SharedPrefsSessionStorage(),
-          ),
-        ),
+        ChangeNotifierProvider.value(value: loginViewModel),
         ChangeNotifierProvider(create: (_) => RegisterViewModel(apiClient)),
         ChangeNotifierProvider(create: (_) => CreatePostViewModel(apiClient)),
         ChangeNotifierProvider(create: (_) => PostViewModel(apiClient)),
         ChangeNotifierProvider(create: (_) => CommentViewModel(apiClient)),
-        ChangeNotifierProvider(create: (_) => ProfileViewModel(apiClient)),
-        ChangeNotifierProvider(create: (_) => ChatViewModel(apiClient)),
+        ChangeNotifierProvider.value(value: profileViewModel),
+        ChangeNotifierProvider.value(value: chatViewModel),
       ],
       child: const MyApp(),
     ),
