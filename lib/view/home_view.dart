@@ -86,32 +86,46 @@ class _HomeViewState extends State<HomeView> {
   }
 
   Future<void> _loadPosts() async {
-    final user = context.read<LoginViewModel>().user;
+    final loginVM = context.read<LoginViewModel>();
+    final postVM = context.read<PostViewModel>();
+    final profileVM = context.read<ProfileViewModel>();
+    final user = loginVM.user;
     final userId = user != null ? int.tryParse(user.id) : null;
     if (userId != null) {
-      NotificationService.instance.syncTokenToServer(userId);
+      try {
+        NotificationService.instance.syncTokenToServer(userId);
+      } catch (_) {}
     }
-    await context.read<PostViewModel>().fetchPosts(currentUserId: userId);
+    await postVM.fetchPosts(currentUserId: userId);
     if (userId != null && mounted) {
-      final profileVM = context.read<ProfileViewModel>();
       await profileVM.fetchProfile(userId);
-      if (mounted && profileVM.profileUser != null) {
-        context.read<LoginViewModel>().updateUser(profileVM.profileUser!);
+      if (!mounted) return;
+      if (profileVM.profileUser != null) {
+        loginVM.updateUser(profileVM.profileUser!);
+      } else if (profileVM.errorMessage != null &&
+          profileVM.errorMessage!.toLowerCase().contains('tidak ditemukan')) {
+        await _logout();
       }
     }
   }
 
-  void _logout(BuildContext context) {
-    final user = context.read<LoginViewModel>().user;
-    final userId = user != null ? int.tryParse(user.id) : null;
-    NotificationService.instance.clearTokenFromServer(userId);
-    NotificationRouter.instance.clearPending();
-    context.read<ChatViewModel>().disconnectPusher();
-    context.read<ProfileViewModel>().reset();
-    context.read<LoginViewModel>().logout();
+  Future<void> _logout() async {
+    final loginVM = context.read<LoginViewModel>();
+    final profileVM = context.read<ProfileViewModel>();
+    final chatVM = context.read<ChatViewModel>();
+    final navigator = Navigator.of(context);
+    final userId = loginVM.user != null ? int.tryParse(loginVM.user!.id) : null;
 
-    Navigator.pushAndRemoveUntil(
-      context,
+    try {
+      NotificationService.instance.clearTokenFromServer(userId);
+    } catch (_) {}
+    NotificationRouter.instance.clearPending();
+    chatVM.disconnectPusher();
+    profileVM.reset();
+    await loginVM.logout();
+
+    if (!mounted) return;
+    navigator.pushAndRemoveUntil(
       MaterialPageRoute(builder: (context) => const LoginView()),
       (route) => false,
     );
@@ -275,7 +289,7 @@ class _HomeViewState extends State<HomeView> {
                             if (value == 'profile') {
                               setState(() => _currentIndex = 3);
                             } else if (value == 'logout') {
-                              _logout(context);
+                              _logout();
                             }
                           },
                           itemBuilder: (context) => [

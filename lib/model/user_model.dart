@@ -47,6 +47,21 @@ class UserModel {
     );
   }
 
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'username': username,
+      'email': email,
+      'name': name,
+      'avatar': avatar,
+      'bio': bio,
+      'followers_count': followersCount,
+      'following_count': followingCount,
+      'posts_count': postsCount,
+      'is_followed': isFollowed,
+    };
+  }
+
   UserModel copyWith({
     String? username,
     String? email,

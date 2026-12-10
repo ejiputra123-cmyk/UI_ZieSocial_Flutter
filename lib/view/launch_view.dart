@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:ziesocial/view/home_view.dart';
 import 'package:ziesocial/view/login_view.dart';
+import 'package:ziesocial/viewmodel/login_viewmodel.dart';
 
 class LaunchView extends StatefulWidget {
   final Widget? nextScreen;
@@ -35,6 +38,7 @@ class _LaunchViewState extends State<LaunchView>
   late final Animation<double> _taglineOpacity;
 
   Timer? _reducedMotionTimer;
+  Future<bool>? _restoreSessionFuture;
   bool _hasStarted = false;
   bool _hasNavigated = false;
   bool _reduceMotion = false;
@@ -90,6 +94,9 @@ class _LaunchViewState extends State<LaunchView>
     _hasStarted = true;
 
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (widget.nextScreen == null) {
+      _restoreSessionFuture = context.read<LoginViewModel>().restoreSession();
+    }
     if (_reduceMotion) {
       // Langsung tampilkan state akhir tanpa gerak spasial, lalu crossfade singkat
       _controller.value = 1.0;
@@ -106,11 +113,22 @@ class _LaunchViewState extends State<LaunchView>
     }
   }
 
-  void _navigateToNext() {
+  Future<void> _navigateToNext() async {
     if (!mounted || _hasNavigated) return;
     _hasNavigated = true;
 
-    final destination = widget.nextScreen ?? const LoginView();
+    final Widget destination;
+    if (widget.nextScreen != null) {
+      destination = widget.nextScreen!;
+    } else {
+      final loginVM = context.read<LoginViewModel>();
+      await _restoreSessionFuture;
+      if (!mounted) return;
+      destination = loginVM.user != null
+          ? const HomeView()
+          : const LoginView();
+    }
+
     Navigator.of(
       context,
     ).pushReplacement(_buildExitRoute(destination, _reduceMotion));

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:ziesocial/core/network.dart';
 import 'package:ziesocial/core/notification_router.dart';
 import 'package:ziesocial/core/notifications_service.dart';
+import 'package:ziesocial/core/session_storage.dart';
 import 'package:ziesocial/view/launch_view.dart';
 import 'package:ziesocial/viewmodel/chat_viewmodel.dart';
 import 'package:ziesocial/viewmodel/comment_viewmodel.dart';
@@ -34,7 +35,12 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => LoginViewModel(apiClient)),
+        ChangeNotifierProvider(
+          create: (_) => LoginViewModel(
+            apiClient,
+            sessionStorage: SharedPrefsSessionStorage(),
+          ),
+        ),
         ChangeNotifierProvider(create: (_) => RegisterViewModel(apiClient)),
         ChangeNotifierProvider(create: (_) => CreatePostViewModel(apiClient)),
         ChangeNotifierProvider(create: (_) => PostViewModel(apiClient)),
