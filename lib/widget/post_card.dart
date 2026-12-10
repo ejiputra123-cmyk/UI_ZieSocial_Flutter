@@ -8,11 +8,13 @@ import 'package:ziesocial/viewmodel/login_viewmodel.dart';
 import 'package:ziesocial/viewmodel/post_viewmodel.dart';
 import 'package:ziesocial/viewmodel/profile_viewmodel.dart';
 import 'package:ziesocial/widget/comment_bottom_sheet.dart';
+import 'package:ziesocial/widget/delete_post_sheet.dart';
 
 class PostCard extends StatefulWidget {
   final PostModel post;
+  final VoidCallback? onPostDeleted;
 
-  const PostCard({super.key, required this.post});
+  const PostCard({super.key, required this.post, this.onPostDeleted});
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -161,6 +163,35 @@ class _PostCardState extends State<PostCard>
     CommentBottomSheet.show(context, widget.post);
   }
 
+  Future<void> _openDeleteSheet() async {
+    final user = context.read<LoginViewModel>().user;
+    final userId = user != null ? int.tryParse(user.id) : null;
+    if (userId == null) return;
+
+    final postVM = context.read<PostViewModel>();
+    final profileVM = context.read<ProfileViewModel>();
+    final messenger = ScaffoldMessenger.of(context);
+
+    final deleted = await DeletePostSheet.show(
+      context,
+      post: widget.post,
+      onConfirmDelete: () =>
+          postVM.deletePost(postId: widget.post.id, userId: userId),
+      errorMessageProvider: () => postVM.errorMessage,
+    );
+
+    if (!mounted || !deleted) return;
+
+    profileVM.syncDeletedPost(widget.post.id);
+    widget.onPostDeleted?.call();
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Postingan telah dihapus.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentUser = context.watch<LoginViewModel>().user;
@@ -293,10 +324,11 @@ class _PostCardState extends State<PostCard>
                 ),
                 if (isOwner)
                   SizedBox(
-                    width: 36,
-                    height: 36,
+                    width: 48,
+                    height: 48,
                     child: PopupMenuButton<String>(
                       padding: EdgeInsets.zero,
+                      tooltip: 'Opsi postingan',
                       icon: const Icon(
                         Icons.more_horiz,
                         size: 20,
@@ -314,10 +346,12 @@ class _PostCardState extends State<PostCard>
                                   EditPostView(post: widget.post),
                             ),
                           );
+                        } else if (value == 'delete') {
+                          _openDeleteSheet();
                         }
                       },
-                      itemBuilder: (context) => [
-                        const PopupMenuItem(
+                      itemBuilder: (context) => <PopupMenuEntry<String>>[
+                        const PopupMenuItem<String>(
                           value: 'edit',
                           child: Row(
                             children: [
@@ -330,6 +364,28 @@ class _PostCardState extends State<PostCard>
                               Text(
                                 'Edit Postingan',
                                 style: TextStyle(fontSize: 14),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const PopupMenuDivider(height: 1),
+                        const PopupMenuItem<String>(
+                          value: 'delete',
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.delete_outline,
+                                size: 20,
+                                color: _error,
+                              ),
+                              SizedBox(width: 10),
+                              Text(
+                                'Hapus Postingan',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: _error,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ],
                           ),

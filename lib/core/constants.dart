@@ -11,6 +11,7 @@ class ApiConstants {
   static String get updateFcmToken => '$apiBaseUrl/auth/update_fcm_token.php';
   static String get createPost => '$apiBaseUrl/posts/create.php';
   static String get updatePost => '$apiBaseUrl/posts/update.php';
+  static String get deletePost => '$apiBaseUrl/posts/delete.php';
   static String get readPosts => '$apiBaseUrl/posts/read.php';
   static String get toggleLike => '$apiBaseUrl/likes/toggle.php';
   static String get readComments => '$apiBaseUrl/comments/read.php';

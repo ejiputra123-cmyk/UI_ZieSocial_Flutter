@@ -178,6 +178,31 @@ class ProfileViewModel extends ChangeNotifier {
     }
   }
 
+  // Sinkronisasi penghapusan postingan di halaman Profile & counter jumlah postingan
+  void syncDeletedPost(int postId) {
+    final beforeOwn = _userPosts.length;
+    _userPosts.removeWhere((p) => p.id == postId);
+    final removedOwn = beforeOwn - _userPosts.length;
+    if (removedOwn > 0 && _profileUser != null) {
+      _profileUser = _profileUser!.copyWith(
+        postsCount: (_profileUser!.postsCount - removedOwn).clamp(0, 1 << 30),
+      );
+    }
+
+    final beforeViewed = _viewedUserPosts.length;
+    _viewedUserPosts.removeWhere((p) => p.id == postId);
+    final removedViewed = beforeViewed - _viewedUserPosts.length;
+    if (removedViewed > 0 && _viewedUser != null) {
+      _viewedUser = _viewedUser!.copyWith(
+        postsCount: (_viewedUser!.postsCount - removedViewed).clamp(0, 1 << 30),
+      );
+    }
+
+    if (removedOwn > 0 || removedViewed > 0) {
+      notifyListeners();
+    }
+  }
+
   // Toggle Follow / Unfollow Akun
   Future<bool?> toggleFollow({
     required int followerId,

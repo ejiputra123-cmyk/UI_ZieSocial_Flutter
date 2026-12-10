@@ -12,11 +12,13 @@ class PostViewModel extends ChangeNotifier {
   List<PostModel> _posts = [];
   bool _isLoading = false;
   bool _isSubmitting = false;
+  final Set<int> _deletingPostIds = {};
   String? _errorMessage;
 
   List<PostModel> get posts => _posts;
   bool get isLoading => _isLoading;
   bool get isSubmitting => _isSubmitting;
+  bool isDeletingPost(int postId) => _deletingPostIds.contains(postId);
   String? get errorMessage => _errorMessage;
 
   Future<void> fetchPosts({int? currentUserId}) async {
@@ -94,6 +96,29 @@ class PostViewModel extends ChangeNotifier {
       return null;
     } finally {
       _isSubmitting = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> deletePost({required int postId, required int userId}) async {
+    if (_deletingPostIds.contains(postId)) return false;
+
+    _deletingPostIds.add(postId);
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _apiClient.post(
+        ApiConstants.deletePost,
+        body: {'id': postId, 'user_id': userId},
+      );
+      _posts.removeWhere((p) => p.id == postId);
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      return false;
+    } finally {
+      _deletingPostIds.remove(postId);
       notifyListeners();
     }
   }
