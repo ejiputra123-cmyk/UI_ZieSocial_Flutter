@@ -12,7 +12,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 
 | Prioritas        | Jumlah Temuan | Sudah Diperbaiki | Belum Diperbaiki | Fokus Utama                                                                                                                                      |
 | ---------------- | ------------: | ---------------: | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Must Fix**     |             9 |                8 |                1 | DDL runtime                                                                                                      |
+| **Must Fix**     |             9 |                9 |                0 | Semua temuan kritis selesai                                                                                      |
 | **Should Fix**   |             7 |                3 |                4 | UI buntu & data dummy, URL ngrok hardcode, inkonsistensi HTML-encoding, duplikasi helper & minim test backend                                    |
 | **Nice to Have** |             2 |                0 |                2 | Widget mati tidak terpakai, duplikasi token warna Design System                                                                                  |
 
@@ -86,7 +86,7 @@ DONE ### 8. ✅ [Selesai] Semua request HTTP di Flutter tidak memiliki `timeout`
 - **Perbaikan:** Tambahkan `.timeout(const Duration(seconds: 15))` untuk JSON dan `Duration(seconds: 30)` untuk upload media, serta tangkap `TimeoutException`.
 - **Jika diabaikan:** Tombol loading (`isLoading`/`isSending`) terkunci selamanya hingga user menutup paksa aplikasi.
 
-### 9. Skema DDL (`CREATE TABLE` / `ALTER TABLE`) dijalankan di dalam endpoint API runtime
+### 9. ✅ [Selesai] Skema DDL (`CREATE TABLE` / `ALTER TABLE`) dijalankan di dalam endpoint API runtime
 
 - **Lokasi:** [`api/messages/create.php#L183-L194`](../../api/messages/create.php#L183-L194), [`api/profile/read.php#L18-L28`](../../api/profile/read.php#L18-L28), [`api/follows/toggle.php#L29-L39`](../../api/follows/toggle.php#L29-L39), [`api/auth/update_fcm_token.php#L34-L37`](../../api/auth/update_fcm_token.php#L34-L37)
 - **Apa ini:** Pengecekan/pembuatan tabel dan kolom di setiap request masuk.
@@ -182,6 +182,6 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Ringkasan Akhir
 
-- **Verdict:** **11 dari 18 temuan (#1, #2, #3, #4, #5, #6, #7, #8, #10, #11, #12)** sudah diperbaiki. Fitur UI/UX Flutter sudah berkembang sangat bagus, dengan sisa 1 temuan kritis **#9 (DDL runtime)** sebelum dipakai di luar lingkungan demo lokal.
+- **Verdict:** **12 dari 18 temuan (#1–#12)** sudah diperbaiki — seluruh **9/9 temuan Must Fix** telah tuntas. Lanjutkan pembersihan pada kategori Should Fix (#13–#16) dan Nice to Have (#17–#18) sesuai prioritas.
 - **Lean:** Minimal **-109 baris kode mati** (`AppButton`, `AppTextField`) + **~60 baris duplikasi** (`triggerPusherRest` & konstanta warna) bisa langsung dipangkas.
 - **Not checked:** Eksekusi `flutter analyze` dan `flutter test` sempat berjalan lambat dan dibatalkan sebelum keluar hasil akhirnya; beberapa layar Flutter (`register_view.dart`, `inbox_view.dart`, `profile_view.dart`, `search_users_view.dart`, `comment_bottom_sheet.dart`, `launch_view.dart`) serta konfigurasi Gradle/iOS belum dibaca baris per baris.
