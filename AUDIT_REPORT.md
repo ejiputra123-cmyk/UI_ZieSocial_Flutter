@@ -12,7 +12,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 
 | Prioritas        | Jumlah Temuan | Sudah Diperbaiki | Belum Diperbaiki | Fokus Utama                                                                                                                                      |
 | ---------------- | ------------: | ---------------: | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Must Fix**     |             9 |                4 |                5 | IDOR / tanpa autentikasi server, SSL disabled, kebocoran email/error DB, upload rentan, FCM sinkron, DDL runtime |
+| **Must Fix**     |             9 |                5 |                4 | IDOR / tanpa autentikasi server, kebocoran email/error DB, upload rentan, FCM sinkron, DDL runtime               |
 | **Should Fix**   |             7 |                3 |                4 | UI buntu & data dummy, URL ngrok hardcode, inkonsistensi HTML-encoding, duplikasi helper & minim test backend                                    |
 | **Nice to Have** |             2 |                0 |                2 | Widget mati tidak terpakai, duplikasi token warna Design System                                                                                  |
 
@@ -44,7 +44,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 - **Perbaikan:** Pindahkan kredensial Pusher ke config privat/env, rotasi `appSecret`, dan ganti ke `private-chat-{userId}` dengan endpoint otorisasi Pusher yang memeriksa token user.
 - **Jika diabaikan:** Semua DM real-time dapat diintip tanpa login.
 
-### 4. Verifikasi SSL dimatikan di seluruh panggilan cURL keluar
+### 4. ✅ [Selesai] Verifikasi SSL dimatikan di seluruh panggilan cURL keluar
 
 - **Lokasi:** [`config/FcmHelper.php#L81-L82`](../../config/FcmHelper.php#L81-L82), [`config/FcmHelper.php#L172-L173`](../../config/FcmHelper.php#L172-L173), [`api/messages/create.php#L45-L46`](../../api/messages/create.php#L45-L46), [`api/messages/typing.php#L43-L44`](../../api/messages/typing.php#L43-L44)
 - **Apa ini:** Request server-to-server PHP ke Google OAuth2, FCM, dan Pusher.
@@ -182,6 +182,6 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Ringkasan Akhir
 
-- **Verdict:** **7 dari 18 temuan (#1, #2, #3, #8, #10, #11, #12)** sudah diperbaiki. Fitur UI/UX Flutter sudah berkembang sangat bagus, tetapi **sisi keamanan & kesiapan produksi backend masih kritis** — perbaiki segera **#4 (SSL), #5 (kebocoran email & `init_db.php`), #6 (upload MIME & proteksi `uploads/`), dan #7 (FCM sinkron)** sebelum dipakai di luar lingkungan demo lokal.
+- **Verdict:** **8 dari 18 temuan (#1, #2, #3, #4, #8, #10, #11, #12)** sudah diperbaiki. Fitur UI/UX Flutter sudah berkembang sangat bagus, tetapi **sisi keamanan & kesiapan produksi backend masih kritis** — perbaiki segera **#5 (kebocoran email & `init_db.php`), #6 (upload MIME & proteksi `uploads/`), dan #7 (FCM sinkron)** sebelum dipakai di luar lingkungan demo lokal.
 - **Lean:** Minimal **-109 baris kode mati** (`AppButton`, `AppTextField`) + **~60 baris duplikasi** (`triggerPusherRest` & konstanta warna) bisa langsung dipangkas.
 - **Not checked:** Eksekusi `flutter analyze` dan `flutter test` sempat berjalan lambat dan dibatalkan sebelum keluar hasil akhirnya; beberapa layar Flutter (`register_view.dart`, `inbox_view.dart`, `profile_view.dart`, `search_users_view.dart`, `comment_bottom_sheet.dart`, `launch_view.dart`) serta konfigurasi Gradle/iOS belum dibaca baris per baris.
