@@ -13,7 +13,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 | Prioritas        | Jumlah Temuan | Sudah Diperbaiki | Belum Diperbaiki | Fokus Utama                                                                                                                                      |
 | ---------------- | ------------: | ---------------: | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Must Fix**     |             9 |                9 |                0 | Semua temuan kritis selesai                                                                                      |
-| **Should Fix**   |             7 |                5 |                2 | inkonsistensi HTML-encoding, duplikasi helper & minim test backend                                                               |
+| **Should Fix**   |             7 |                6 |                1 | duplikasi helper & minim test backend                                                                                                            |
 | **Nice to Have** |             2 |                0 |                2 | Widget mati tidak terpakai, duplikasi token warna Design System                                                                                  |
 
 ---
@@ -142,7 +142,7 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 - **Perbaikan:** Gunakan `String.fromEnvironment('API_BASE_URL', defaultValue: ...)` agar bisa disuntikkan saat build (`--dart-define`).
 - **Jika diabaikan:** Risiko build produksi/demo mengarah ke tunnel yang mati atau salah server.
 
-### 15. Inkonsistensi HTML-encoding di API JSON & kurangnya validasi tipe di beberapa endpoint lama
+### 15. ✅ [Selesai] Inkonsistensi HTML-encoding di API JSON & kurangnya validasi tipe di beberapa endpoint lama
 
 - **Lokasi:** [`api/posts/create.php#L15-L120`](../../api/posts/create.php#L15-L120), [`api/comments/update.php#L19-L48`](../../api/comments/update.php#L19-L48), [`api/likes/toggle.php#L18-L19`](../../api/likes/toggle.php#L18-L19)
 - **Apa ini:** Sanitasi teks dan parameter pada endpoint PHP.
@@ -182,6 +182,6 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Ringkasan Akhir
 
-- **Verdict:** **14 dari 18 temuan (#1–#14)** sudah diperbaiki — seluruh **9/9 temuan Must Fix** telah tuntas. Lanjutkan pembersihan pada kategori Should Fix (#15–#16) dan Nice to Have (#17–#18) sesuai prioritas.
+- **Verdict:** **15 dari 18 temuan (#1–#15)** sudah diperbaiki — seluruh **9/9 temuan Must Fix** telah tuntas. Lanjutkan pembersihan pada sisa Should Fix (#16) dan Nice to Have (#17–#18) sesuai prioritas.
 - **Lean:** Minimal **-109 baris kode mati** (`AppButton`, `AppTextField`) + **~60 baris duplikasi** (`triggerPusherRest` & konstanta warna) bisa langsung dipangkas.
 - **Not checked:** Eksekusi `flutter analyze` dan `flutter test` sempat berjalan lambat dan dibatalkan sebelum keluar hasil akhirnya; beberapa layar Flutter (`register_view.dart`, `inbox_view.dart`, `profile_view.dart`, `search_users_view.dart`, `comment_bottom_sheet.dart`, `launch_view.dart`) serta konfigurasi Gradle/iOS belum dibaca baris per baris.
