@@ -13,7 +13,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 | Prioritas        | Jumlah Temuan | Sudah Diperbaiki | Belum Diperbaiki | Fokus Utama                                                                                                                                      |
 | ---------------- | ------------: | ---------------: | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Must Fix**     |             9 |                9 |                0 | Semua temuan kritis selesai                                                                                      |
-| **Should Fix**   |             7 |                6 |                1 | duplikasi helper & minim test backend                                                                                                            |
+| **Should Fix**   |             7 |                7 |                0 | Semua temuan Should Fix selesai                                                                                                                  |
 | **Nice to Have** |             2 |                0 |                2 | Widget mati tidak terpakai, duplikasi token warna Design System                                                                                  |
 
 ---
@@ -150,7 +150,7 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 - **Perbaikan:** Simpan teks mentah yang sudah di-`trim` (PDO prepared statement sudah mencegah SQL injection, dan Flutter merender teks murni bukan HTML) serta cast semua ID dengan `(int)`.
 - **Jika diabaikan:** Karakter seperti `&`, `'`, atau `"` tampil rusak (`&amp;`) setelah buat post atau edit komentar.
 
-### 16. Duplikasi helper Pusher di 2 file PHP & minimnya test untuk backend + auth
+### 16. ✅ [Selesai] Duplikasi helper Pusher di 2 file PHP & minimnya test untuk backend + auth
 
 - **Lokasi:** [`api/messages/create.php#L24-L50`](../../api/messages/create.php#L24-L50), [`api/messages/typing.php#L22-L48`](../../api/messages/typing.php#L22-L48)
 - **Apa ini:** Logika REST trigger Pusher dan pengujian otomatis.
@@ -182,6 +182,6 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Ringkasan Akhir
 
-- **Verdict:** **15 dari 18 temuan (#1–#15)** sudah diperbaiki — seluruh **9/9 temuan Must Fix** telah tuntas. Lanjutkan pembersihan pada sisa Should Fix (#16) dan Nice to Have (#17–#18) sesuai prioritas.
+- **Verdict:** **16 dari 18 temuan (#1–#16)** sudah diperbaiki — seluruh **9/9 Must Fix** dan **7/7 Should Fix** telah tuntas. Tersisa 2 item opsional di Nice to Have (#17–#18).
 - **Lean:** Minimal **-109 baris kode mati** (`AppButton`, `AppTextField`) + **~60 baris duplikasi** (`triggerPusherRest` & konstanta warna) bisa langsung dipangkas.
 - **Not checked:** Eksekusi `flutter analyze` dan `flutter test` sempat berjalan lambat dan dibatalkan sebelum keluar hasil akhirnya; beberapa layar Flutter (`register_view.dart`, `inbox_view.dart`, `profile_view.dart`, `search_users_view.dart`, `comment_bottom_sheet.dart`, `launch_view.dart`) serta konfigurasi Gradle/iOS belum dibaca baris per baris.
