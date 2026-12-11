@@ -13,7 +13,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 | Prioritas        | Jumlah Temuan | Sudah Diperbaiki | Belum Diperbaiki | Fokus Utama                                                                                                                                      |
 | ---------------- | ------------: | ---------------: | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Must Fix**     |             9 |                9 |                0 | Semua temuan kritis selesai                                                                                      |
-| **Should Fix**   |             7 |                4 |                3 | URL ngrok hardcode, inkonsistensi HTML-encoding, duplikasi helper & minim test backend                                                           |
+| **Should Fix**   |             7 |                5 |                2 | inkonsistensi HTML-encoding, duplikasi helper & minim test backend                                                               |
 | **Nice to Have** |             2 |                0 |                2 | Widget mati tidak terpakai, duplikasi token warna Design System                                                                                  |
 
 ---
@@ -134,7 +134,7 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 - **Perbaikan:** Hapus tombol/bagian yang belum memiliki backend sampai siap dipakai, dan pindahkan logo brand ke `assets/` lokal.
 - **Jika diabaikan:** Pengguna mengira aplikasi rusak dan gambar logo/story sewaktu-waktu menjadi _broken image_.
 
-### 14. URL ngrok di-hardcode di kode aplikasi
+### 14. ✅ [Selesai] URL ngrok di-hardcode di kode aplikasi
 
 - **Lokasi:** [`lib/core/constants.dart#L3-L5`](lib/core/constants.dart#L3-L5)
 - **Apa ini:** Konfigurasi `ApiConstants.baseUrl`.
@@ -182,6 +182,6 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Ringkasan Akhir
 
-- **Verdict:** **13 dari 18 temuan (#1–#13)** sudah diperbaiki — seluruh **9/9 temuan Must Fix** telah tuntas. Lanjutkan pembersihan pada kategori Should Fix (#14–#16) dan Nice to Have (#17–#18) sesuai prioritas.
+- **Verdict:** **14 dari 18 temuan (#1–#14)** sudah diperbaiki — seluruh **9/9 temuan Must Fix** telah tuntas. Lanjutkan pembersihan pada kategori Should Fix (#15–#16) dan Nice to Have (#17–#18) sesuai prioritas.
 - **Lean:** Minimal **-109 baris kode mati** (`AppButton`, `AppTextField`) + **~60 baris duplikasi** (`triggerPusherRest` & konstanta warna) bisa langsung dipangkas.
 - **Not checked:** Eksekusi `flutter analyze` dan `flutter test` sempat berjalan lambat dan dibatalkan sebelum keluar hasil akhirnya; beberapa layar Flutter (`register_view.dart`, `inbox_view.dart`, `profile_view.dart`, `search_users_view.dart`, `comment_bottom_sheet.dart`, `launch_view.dart`) serta konfigurasi Gradle/iOS belum dibaca baris per baris.

@@ -1,7 +1,17 @@
 // ziesocial/flutter/ziesocial/lib/core/constants.dart
 class ApiConstants {
-  static String get baseUrl {
-    return "https://giver-suds-identity.ngrok-free.dev/ziesocial";
+  static const String _defaultBaseUrl =
+      'https://giver-suds-identity.ngrok-free.dev/ziesocial';
+  static const String _rawBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: _defaultBaseUrl,
+  );
+
+  static String get baseUrl => normalizeBaseUrl(_rawBaseUrl);
+
+  static String normalizeBaseUrl(String url) {
+    final normalized = url.trim().replaceFirst(RegExp(r'/+$'), '');
+    return normalized.isEmpty ? _defaultBaseUrl : normalized;
   }
 
   static String get apiBaseUrl => '$baseUrl/api';
@@ -41,7 +51,9 @@ class ApiConstants {
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
       return trimmed;
     }
-    return '$baseUrl/$trimmed';
+    final cleaned = trimmed.replaceFirst(RegExp(r'^/+'), '');
+    if (cleaned.isEmpty) return null;
+    return '$baseUrl/$cleaned';
   }
 
   static String getImageUrl(String? relativePath) {
