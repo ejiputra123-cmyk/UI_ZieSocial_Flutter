@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 
 class TypingIndicatorBubble extends StatefulWidget {
   final bool isVisible;
@@ -20,8 +21,6 @@ class _TypingIndicatorBubbleState extends State<TypingIndicatorBubble>
   static const Duration _enterDuration = Duration(milliseconds: 220);
   static const Duration _exitDuration = Duration(milliseconds: 150);
   static const Duration _waveCycle = Duration(milliseconds: 1050);
-  static const Color _dotColor = Color(0xFF6657E8);
-  static const Color _mutedTextColor = Color(0xFF5E5D6C);
 
   late final AnimationController _visibilityController;
   late final AnimationController _dotController;
@@ -111,7 +110,7 @@ class _TypingIndicatorBubbleState extends State<TypingIndicatorBubble>
         height: dotSize,
         margin: EdgeInsets.only(right: index < 2 ? 5 : 0),
         decoration: BoxDecoration(
-          color: _dotColor.withValues(alpha: 0.7),
+          color: AppColors.primaryContainer.withValues(alpha: 0.7),
           shape: BoxShape.circle,
         ),
       );
@@ -131,7 +130,10 @@ class _TypingIndicatorBubbleState extends State<TypingIndicatorBubble>
         child: Opacity(
           opacity: 0.38 + (0.62 * wave),
           child: const DecoratedBox(
-            decoration: BoxDecoration(color: _dotColor, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: AppColors.primaryContainer,
+              shape: BoxShape.circle,
+            ),
             child: SizedBox(width: dotSize, height: dotSize),
           ),
         ),
@@ -178,7 +180,7 @@ class _TypingIndicatorBubbleState extends State<TypingIndicatorBubble>
                       'Sedang mengetik...',
                       style: TextStyle(
                         fontSize: 12,
-                        color: _mutedTextColor,
+                        color: AppColors.secondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

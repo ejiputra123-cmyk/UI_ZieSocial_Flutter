@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:ziesocial/core/notifications_service.dart';
 import 'package:ziesocial/core/voice_note_service.dart';
 import 'package:ziesocial/model/chat_model.dart';
@@ -215,7 +216,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 ListTile(
                   leading: const Icon(
                     Icons.photo_library_outlined,
-                    color: Color(0xFF4D3BCE),
+                    color: AppColors.primary,
                   ),
                   title: const Text(
                     'Pilih dari Galeri',
@@ -229,7 +230,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 ListTile(
                   leading: const Icon(
                     Icons.camera_alt_outlined,
-                    color: Color(0xFF4D3BCE),
+                    color: AppColors.primary,
                   ),
                   title: const Text(
                     'Ambil dari Kamera',
@@ -425,7 +426,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
         decoration: BoxDecoration(
-          color: isMe ? const Color(0xFF4F46E5) : Colors.white,
+          color: isMe ? AppColors.primary : Colors.white,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
@@ -480,9 +481,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                             alignment: Alignment.center,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: isMe
-                                  ? Colors.white
-                                  : const Color(0xFF4F46E5),
+                              color: isMe ? Colors.white : AppColors.primary,
                             ),
                           );
                         },
@@ -627,7 +626,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Color(0xFF4D3BCE),
+                                color: AppColors.primary,
                               ),
                             ),
                           ),
@@ -677,7 +676,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF1C1B1B),
+                                  color: AppColors.onSurface,
                                 ),
                               ),
                               Gap(2),
@@ -685,7 +684,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                                 'Tambahkan caption (opsional) atau langsung kirim',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF5E5D6C),
+                                  color: AppColors.secondary,
                                 ),
                               ),
                             ],
@@ -700,7 +699,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                                 : () => setState(() => _selectedImage = null),
                             icon: const Icon(
                               Icons.close_rounded,
-                              color: Color(0xFF5E5D6C),
+                              color: AppColors.secondary,
                               size: 20,
                             ),
                             constraints: const BoxConstraints(
@@ -754,7 +753,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
             onPressed: isSending ? null : _cancelRecording,
             icon: const Icon(
               Icons.delete_outline_rounded,
-              color: Color(0xFFBA1A1A),
+              color: AppColors.error,
               size: 24,
             ),
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -766,7 +765,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
             height: 48,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: const Color(0xFFF6F3F2),
+              color: AppColors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Row(
@@ -776,7 +775,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                     width: 10,
                     height: 10,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFBA1A1A),
+                      color: AppColors.error,
                       shape: BoxShape.circle,
                     ),
                   )
@@ -790,7 +789,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                       width: 10,
                       height: 10,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFBA1A1A),
+                        color: AppColors.error,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -801,7 +800,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1C1B1B),
+                    color: AppColors.onSurface,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -818,7 +817,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                               width: 3,
                               height: 24,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF4D3BCE),
+                                color: AppColors.primary,
                                 borderRadius: BorderRadius.circular(2),
                               ),
                             ),
@@ -837,7 +836,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
           button: true,
           label: 'Kirim pesan suara',
           child: CircleAvatar(
-            backgroundColor: const Color(0xFF4F46E5),
+            backgroundColor: AppColors.primary,
             radius: 24,
             child: IconButton(
               icon: isSending
@@ -876,7 +875,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
             onPressed: isSending ? null : _showImageSourceSheet,
             icon: const Icon(
               Icons.add_photo_alternate_outlined,
-              color: Color(0xFF4D3BCE),
+              color: AppColors.primary,
               size: 24,
             ),
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -924,7 +923,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 button: true,
                 label: 'Kirim pesan',
                 child: CircleAvatar(
-                  backgroundColor: const Color(0xFF4F46E5),
+                  backgroundColor: AppColors.primary,
                   radius: 24,
                   child: IconButton(
                     icon: isSending
@@ -951,7 +950,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
               button: true,
               label: 'Rekam pesan suara',
               child: CircleAvatar(
-                backgroundColor: const Color(0xFF4F46E5),
+                backgroundColor: AppColors.primary,
                 radius: 24,
                 child: IconButton(
                   icon: isSending

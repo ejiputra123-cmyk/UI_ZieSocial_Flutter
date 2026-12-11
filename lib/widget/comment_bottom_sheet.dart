@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:ziesocial/core/constants.dart';
 import 'package:ziesocial/model/comment_model.dart';
 import 'package:ziesocial/model/post_model.dart';
@@ -272,7 +273,7 @@ class _CommentBottomSheetState extends State<CommentBottomSheet> {
             child: commentViewModel.isLoading
                 ? const Center(
                     child: CircularProgressIndicator(
-                      color: Color(0xFF4F46E5),
+                      color: AppColors.primary,
                     ),
                   )
                 : commentViewModel.errorMessage != null
@@ -295,7 +296,7 @@ class _CommentBottomSheetState extends State<CommentBottomSheet> {
                                       .fetchComments(widget.post.id);
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF4F46E5),
+                                  backgroundColor: AppColors.primary,
                                   foregroundColor: Colors.white,
                                 ),
                                 child: const Text('Coba Lagi'),
@@ -402,7 +403,7 @@ class _CommentBottomSheetState extends State<CommentBottomSheet> {
                                                   style: TextStyle(
                                                     fontSize: 10,
                                                     fontWeight: FontWeight.w600,
-                                                    color: Color(0xFF4F46E5),
+                                                    color: AppColors.primary,
                                                   ),
                                                 ),
                                               ),
@@ -499,7 +500,7 @@ class _CommentBottomSheetState extends State<CommentBottomSheet> {
                   const Icon(
                     Icons.edit,
                     size: 16,
-                    color: Color(0xFF4F46E5),
+                    color: AppColors.primary,
                   ),
                   const SizedBox(width: 8),
                   const Expanded(
@@ -508,7 +509,7 @@ class _CommentBottomSheetState extends State<CommentBottomSheet> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF4F46E5),
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -593,7 +594,7 @@ class _CommentBottomSheetState extends State<CommentBottomSheet> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Color(0xFF4F46E5),
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -606,7 +607,7 @@ class _CommentBottomSheetState extends State<CommentBottomSheet> {
                             : Icons.send_rounded,
                         size: 24,
                         color: _commentController.text.trim().isNotEmpty
-                            ? const Color(0xFF4F46E5)
+                            ? AppColors.primary
                             : const Color(0xFFD1D5DB),
                       ),
                       onPressed: _commentController.text.trim().isNotEmpty

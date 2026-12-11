@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:ziesocial/model/post_model.dart';
@@ -26,7 +27,7 @@ class DeletePostSheet extends StatefulWidget {
       isScrollControlled: true,
       isDismissible: true,
       enableDrag: false,
-      backgroundColor: _surfaceContainerLowest,
+      backgroundColor: AppColors.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -39,14 +40,6 @@ class DeletePostSheet extends StatefulWidget {
     return result ?? false;
   }
 
-  static const Color _surfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color _surfaceContainerLow = Color(0xFFF6F3F2);
-  static const Color _surfaceContainer = Color(0xFFF0EDED);
-  static const Color _surfaceContainerHighest = Color(0xFFE5E2E1);
-  static const Color _onSurface = Color(0xFF1C1B1B);
-  static const Color _secondary = Color(0xFF5E5D6C);
-  static const Color _destructive = Color(0xFFBA1A1A);
-  static const Color _errorContainer = Color(0xFFFFDAD6);
 
   @override
   State<DeletePostSheet> createState() => _DeletePostSheetState();
@@ -105,7 +98,7 @@ class _DeletePostSheetState extends State<DeletePostSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: DeletePostSheet._surfaceContainerHighest,
+                      color: AppColors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -122,7 +115,7 @@ class _DeletePostSheetState extends State<DeletePostSheet> {
                           const Text(
                             'Hapus postingan ini?',
                             style: TextStyle(
-                              color: DeletePostSheet._onSurface,
+                              color: AppColors.onSurface,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.2,
@@ -134,7 +127,7 @@ class _DeletePostSheetState extends State<DeletePostSheet> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: DeletePostSheet._secondary,
+                              color: AppColors.secondary,
                               fontSize: 13,
                             ),
                           ),
@@ -147,7 +140,7 @@ class _DeletePostSheetState extends State<DeletePostSheet> {
                 const Text(
                   'Postingan beserta foto, suka, dan komentarnya akan dihapus secara permanen dan tidak dapat dikembalikan.',
                   style: TextStyle(
-                    color: DeletePostSheet._secondary,
+                    color: AppColors.secondary,
                     fontSize: 14,
                     height: 1.45,
                   ),
@@ -162,14 +155,14 @@ class _DeletePostSheetState extends State<DeletePostSheet> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: DeletePostSheet._errorContainer,
+                        color: AppColors.errorContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.error_outline_rounded,
-                            color: DeletePostSheet._destructive,
+                            color: AppColors.error,
                             size: 20,
                           ),
                           const Gap(10),
@@ -177,7 +170,7 @@ class _DeletePostSheetState extends State<DeletePostSheet> {
                             child: Text(
                               _errorMessage!,
                               style: const TextStyle(
-                                color: DeletePostSheet._destructive,
+                                color: AppColors.error,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
                                 height: 1.35,
@@ -196,9 +189,9 @@ class _DeletePostSheetState extends State<DeletePostSheet> {
                   child: FilledButton(
                     onPressed: _isDeleting ? null : _handleConfirm,
                     style: FilledButton.styleFrom(
-                      backgroundColor: DeletePostSheet._destructive,
+                      backgroundColor: AppColors.error,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor: DeletePostSheet._destructive
+                      disabledBackgroundColor: AppColors.error
                           .withValues(alpha: 0.72),
                       disabledForegroundColor: Colors.white,
                       minimumSize: const Size.fromHeight(48),
@@ -252,11 +245,11 @@ class _DeletePostSheetState extends State<DeletePostSheet> {
                         ? null
                         : () => Navigator.of(context).pop(false),
                     style: FilledButton.styleFrom(
-                      backgroundColor: DeletePostSheet._surfaceContainer,
-                      foregroundColor: DeletePostSheet._onSurface,
-                      disabledBackgroundColor: DeletePostSheet._surfaceContainer
+                      backgroundColor: AppColors.surfaceContainer,
+                      foregroundColor: AppColors.onSurface,
+                      disabledBackgroundColor: AppColors.surfaceContainer
                           .withValues(alpha: 0.6),
-                      disabledForegroundColor: DeletePostSheet._secondary,
+                      disabledForegroundColor: AppColors.secondary,
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
                       elevation: 0,
@@ -305,11 +298,11 @@ class _PostThumbnail extends StatelessWidget {
     final fallback = Container(
       width: 48,
       height: 48,
-      color: DeletePostSheet._surfaceContainerLow,
+      color: AppColors.surfaceContainerLow,
       alignment: Alignment.center,
       child: const Icon(
         Icons.image_outlined,
-        color: DeletePostSheet._secondary,
+        color: AppColors.secondary,
         size: 22,
       ),
     );

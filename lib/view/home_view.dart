@@ -1,5 +1,6 @@
 // ziesocial/flutter/ziesocial/lib/view/home_view.dart
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:ziesocial/core/constants.dart';
 import 'package:ziesocial/core/notification_router.dart';
@@ -26,19 +27,6 @@ class _HomeViewState extends State<HomeView> {
   int _currentIndex = 0;
   final ScrollController _feedScrollController = ScrollController();
 
-  // Design tokens sesuai konfigurasi Tailwind pada HTML
-  static const Color _surface = Color(0xFFFCF9F8);
-  static const Color _surfaceContainerLow = Color(0xFFF6F3F2);
-  static const Color _surfaceContainer = Color(0xFFF0EDED);
-  static const Color _surfaceContainerHighest = Color(0xFFE5E2E1);
-  static const Color _onSurface = Color(0xFF1C1B1B);
-  static const Color _onSurfaceVariant = Color(0xFF474554);
-  static const Color _secondary = Color(0xFF5E5D6C);
-  static const Color _primary = Color(0xFF4D3BCE);
-  static const Color _primaryContainer = Color(0xFF6657E8);
-  static const Color _primaryFixed = Color(0xFFE4DFFF);
-  static const Color _onPrimary = Color(0xFFFFFFFF);
-  static const Color _error = Color(0xFFBA1A1A);
 
   @override
   void initState() {
@@ -141,7 +129,7 @@ class _HomeViewState extends State<HomeView> {
   Widget _buildHeader(String userAvatar) {
     return Container(
       decoration: BoxDecoration(
-        color: _surface.withValues(alpha: 0.92),
+        color: AppColors.surface.withValues(alpha: 0.92),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -172,7 +160,7 @@ class _HomeViewState extends State<HomeView> {
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [_primary, _primaryContainer],
+                            colors: [AppColors.primary, AppColors.primaryContainer],
                           ),
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -180,7 +168,7 @@ class _HomeViewState extends State<HomeView> {
                         child: const Text(
                           'z',
                           style: TextStyle(
-                            color: _onPrimary,
+                            color: AppColors.onPrimary,
                             fontSize: 18,
                             height: 1.0,
                             fontWeight: FontWeight.w700,
@@ -196,7 +184,7 @@ class _HomeViewState extends State<HomeView> {
                           height: 24 / 18,
                           letterSpacing: -0.27,
                           fontWeight: FontWeight.w600,
-                          color: _onSurface,
+                          color: AppColors.onSurface,
                         ),
                       ),
                     ],
@@ -219,7 +207,7 @@ class _HomeViewState extends State<HomeView> {
                             const Icon(
                               Icons.notifications_none_rounded,
                               size: 24,
-                              color: _onSurface,
+                              color: AppColors.onSurface,
                             ),
                             Positioned(
                               top: 10,
@@ -228,10 +216,10 @@ class _HomeViewState extends State<HomeView> {
                                 width: 8,
                                 height: 8,
                                 decoration: BoxDecoration(
-                                  color: _primaryContainer,
+                                  color: AppColors.primaryContainer,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: _surface,
+                                    color: AppColors.surface,
                                     width: 1.5,
                                   ),
                                 ),
@@ -260,7 +248,7 @@ class _HomeViewState extends State<HomeView> {
                         child: Icon(
                           Icons.send_outlined,
                           size: 22,
-                          color: _onSurface,
+                          color: AppColors.onSurface,
                         ),
                       ),
                     ),
@@ -293,7 +281,7 @@ class _HomeViewState extends State<HomeView> {
                                   Icon(
                                     Icons.person_outline,
                                     size: 20,
-                                    color: _onSurface,
+                                    color: AppColors.onSurface,
                                   ),
                                   SizedBox(width: 10),
                                   Text(
@@ -310,14 +298,14 @@ class _HomeViewState extends State<HomeView> {
                                   Icon(
                                     Icons.logout,
                                     size: 20,
-                                    color: _error,
+                                    color: AppColors.error,
                                   ),
                                   SizedBox(width: 10),
                                   Text(
                                     'Logout',
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: _error,
+                                      color: AppColors.error,
                                     ),
                                   ),
                                 ],
@@ -329,7 +317,7 @@ class _HomeViewState extends State<HomeView> {
                               width: 32,
                               height: 32,
                               decoration: const BoxDecoration(
-                                color: _surfaceContainer,
+                                color: AppColors.surfaceContainer,
                                 shape: BoxShape.circle,
                               ),
                               clipBehavior: Clip.antiAlias,
@@ -341,7 +329,7 @@ class _HomeViewState extends State<HomeView> {
                                     const Icon(
                                       Icons.person,
                                       size: 18,
-                                      color: _secondary,
+                                      color: AppColors.secondary,
                                     ),
                               ),
                             ),
@@ -363,7 +351,7 @@ class _HomeViewState extends State<HomeView> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _surfaceContainerLow,
+        color: AppColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -376,14 +364,14 @@ class _HomeViewState extends State<HomeView> {
                   width: 40,
                   height: 40,
                   decoration: const BoxDecoration(
-                    color: _primaryFixed,
+                    color: AppColors.primaryFixed,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
                   child: const Icon(
                     Icons.auto_awesome,
                     size: 22,
-                    color: _primary,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -398,7 +386,7 @@ class _HomeViewState extends State<HomeView> {
                           height: 20 / 15,
                           letterSpacing: -0.15,
                           fontWeight: FontWeight.w600,
-                          color: _onSurface,
+                          color: AppColors.onSurface,
                         ),
                       ),
                       SizedBox(height: 2),
@@ -408,7 +396,7 @@ class _HomeViewState extends State<HomeView> {
                           fontSize: 13,
                           height: 18 / 13,
                           fontWeight: FontWeight.w400,
-                          color: _secondary,
+                          color: AppColors.secondary,
                         ),
                       ),
                     ],
@@ -419,7 +407,7 @@ class _HomeViewState extends State<HomeView> {
           ),
           const SizedBox(width: 12),
           Material(
-            color: _surfaceContainerHighest,
+            color: AppColors.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(999),
             child: InkWell(
               onTap: () => setState(() => _currentIndex = 1),
@@ -435,7 +423,7 @@ class _HomeViewState extends State<HomeView> {
                     height: 16 / 12,
                     letterSpacing: 0.12,
                     fontWeight: FontWeight.w600,
-                    color: _primary,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -448,7 +436,7 @@ class _HomeViewState extends State<HomeView> {
 
   Widget _buildHomeFeed(PostViewModel postViewModel) {
     return RefreshIndicator(
-      color: _primary,
+      color: AppColors.primary,
       onRefresh: _loadPosts,
       child: SingleChildScrollView(
         controller: _feedScrollController,
@@ -464,7 +452,7 @@ class _HomeViewState extends State<HomeView> {
                   if (postViewModel.isLoading)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 40),
-                      child: CircularProgressIndicator(color: _primary),
+                      child: CircularProgressIndicator(color: AppColors.primary),
                     )
                   else if (postViewModel.errorMessage != null)
                     Padding(
@@ -474,14 +462,14 @@ class _HomeViewState extends State<HomeView> {
                           Text(
                             postViewModel.errorMessage!,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: _error),
+                            style: const TextStyle(color: AppColors.error),
                           ),
                           const SizedBox(height: 12),
                           ElevatedButton(
                             onPressed: _loadPosts,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: _primaryContainer,
-                              foregroundColor: _onPrimary,
+                              backgroundColor: AppColors.primaryContainer,
+                              foregroundColor: AppColors.onPrimary,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -496,7 +484,7 @@ class _HomeViewState extends State<HomeView> {
                       padding: EdgeInsets.symmetric(vertical: 40),
                       child: Text(
                         'Belum ada postingan.',
-                        style: TextStyle(color: _secondary),
+                        style: TextStyle(color: AppColors.secondary),
                       ),
                     )
                   else ...[
@@ -519,7 +507,7 @@ class _HomeViewState extends State<HomeView> {
                           height: 24,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.2,
-                            color: _primary,
+                            color: AppColors.primary,
                           ),
                         ),
                       )
@@ -532,7 +520,7 @@ class _HomeViewState extends State<HomeView> {
                               postViewModel.loadMoreError!,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                color: _secondary,
+                                color: AppColors.secondary,
                                 fontSize: 13,
                               ),
                             ),
@@ -540,7 +528,7 @@ class _HomeViewState extends State<HomeView> {
                             TextButton(
                               onPressed: _retryLoadMore,
                               style: TextButton.styleFrom(
-                                foregroundColor: _primary,
+                                foregroundColor: AppColors.primary,
                                 minimumSize: const Size(48, 48),
                               ),
                               child: const Text(
@@ -573,7 +561,7 @@ class _HomeViewState extends State<HomeView> {
     final likedPosts = postViewModel.posts.where((p) => p.isLiked).toList();
 
     return RefreshIndicator(
-      color: _primary,
+      color: AppColors.primary,
       onRefresh: _loadPosts,
       child: likedPosts.isEmpty
           ? ListView(
@@ -585,14 +573,14 @@ class _HomeViewState extends State<HomeView> {
                   width: 56,
                   height: 56,
                   decoration: const BoxDecoration(
-                    color: _primaryFixed,
+                    color: AppColors.primaryFixed,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
                   child: const Icon(
                     Icons.favorite_outline,
                     size: 28,
-                    color: _primary,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -602,7 +590,7 @@ class _HomeViewState extends State<HomeView> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: _onSurface,
+                    color: AppColors.onSurface,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -611,7 +599,7 @@ class _HomeViewState extends State<HomeView> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
-                    color: _secondary,
+                    color: AppColors.secondary,
                   ),
                 ),
               ],
@@ -638,7 +626,7 @@ class _HomeViewState extends State<HomeView> {
     required String label,
   }) {
     final isSelected = _currentIndex == index;
-    final color = isSelected ? _primaryContainer : _onSurfaceVariant;
+    final color = isSelected ? AppColors.primaryContainer : AppColors.onSurfaceVariant;
 
     return GestureDetector(
       onTap: () => setState(() => _currentIndex = index),
@@ -680,7 +668,7 @@ class _HomeViewState extends State<HomeView> {
     final postViewModel = context.watch<PostViewModel>();
 
     return Scaffold(
-      backgroundColor: _surface,
+      backgroundColor: AppColors.surface,
       body: Column(
         children: [
           _buildHeader(userAvatar),
@@ -699,7 +687,7 @@ class _HomeViewState extends State<HomeView> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: _surface.withValues(alpha: 0.94),
+          color: AppColors.surface.withValues(alpha: 0.94),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -737,7 +725,7 @@ class _HomeViewState extends State<HomeView> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: _primaryContainer,
+                        color: AppColors.primaryContainer,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
@@ -751,7 +739,7 @@ class _HomeViewState extends State<HomeView> {
                       child: const Icon(
                         Icons.add,
                         size: 24,
-                        color: _onPrimary,
+                        color: AppColors.onPrimary,
                       ),
                     ),
                   ),

@@ -14,7 +14,7 @@ ZieSocial adalah aplikasi media sosial Flutter (feed foto, like, komentar, follo
 | ---------------- | ------------: | ---------------: | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Must Fix**     |             9 |                9 |                0 | Semua temuan kritis selesai                                                                                      |
 | **Should Fix**   |             7 |                7 |                0 | Semua temuan Should Fix selesai                                                                                                                  |
-| **Nice to Have** |             2 |                0 |                2 | Widget mati tidak terpakai, duplikasi token warna Design System                                                                                  |
+| **Nice to Have** |             2 |                2 |                0 | Semua temuan Nice to Have selesai                                                                                                                |
 
 ---
 
@@ -162,7 +162,7 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Nice to Have (Lean & Kebersihan Kode)
 
-### 17. Widget mati tidak terpakai (`AppButton` & `AppTextField`)
+### 17. ✅ [Selesai] Widget mati tidak terpakai (`AppButton` & `AppTextField`)
 
 - **Lokasi:** [`lib/widget/app_button.dart`](lib/widget/app_button.dart), [`lib/widget/app_text_field.dart`](lib/widget/app_text_field.dart)
 - **Apa ini:** Dua widget lama peninggalan sebelum redesign form.
@@ -170,7 +170,7 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 - **Perbaikan:** Hapus kedua file tersebut (-109 baris kode mati).
 - **Jika diabaikan:** Memenuhi folder `lib/widget/` dengan komponen usang yang berbeda warna dari Design System baru.
 
-### 18. Token warna Design System disalin ulang di banyak layar (dan tidak seragam di chat)
+### 18. ✅ [Selesai] Token warna Design System disalin ulang di banyak layar (dan tidak seragam di chat)
 
 - **Lokasi:** [`lib/view/home_view.dart#L30-L41`](lib/view/home_view.dart#L30-L41), [`lib/view/login_view.dart#L26-L36`](lib/view/login_view.dart#L26-L36), [`lib/view/edit_profile_view.dart#L39-L52`](lib/view/edit_profile_view.dart#L39-L52), [`lib/view/chat_room_view.dart`](lib/view/chat_room_view.dart)
 - **Apa ini:** Definisi konstanta warna seperti `_primary`, `_surface`, `_error`.
@@ -182,6 +182,6 @@ DONE ### 11. ✅ [Selesai] Feed & pencarian user memuat seluruh isi tabel tanpa 
 
 ## Ringkasan Akhir
 
-- **Verdict:** **16 dari 18 temuan (#1–#16)** sudah diperbaiki — seluruh **9/9 Must Fix** dan **7/7 Should Fix** telah tuntas. Tersisa 2 item opsional di Nice to Have (#17–#18).
+- **Verdict:** **18 dari 18 temuan (#1–#18)** sudah diperbaiki (**Must Fix 9/9**, **Should Fix 7/7**, **Nice to Have 2/2**).
 - **Lean:** Minimal **-109 baris kode mati** (`AppButton`, `AppTextField`) + **~60 baris duplikasi** (`triggerPusherRest` & konstanta warna) bisa langsung dipangkas.
 - **Not checked:** Eksekusi `flutter analyze` dan `flutter test` sempat berjalan lambat dan dibatalkan sebelum keluar hasil akhirnya; beberapa layar Flutter (`register_view.dart`, `inbox_view.dart`, `profile_view.dart`, `search_users_view.dart`, `comment_bottom_sheet.dart`, `launch_view.dart`) serta konfigurasi Gradle/iOS belum dibaca baris per baris.

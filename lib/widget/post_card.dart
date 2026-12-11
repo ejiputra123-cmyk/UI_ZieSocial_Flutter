@@ -1,5 +1,6 @@
 // ziesocial/flutter/ziesocial/lib/widget/post_card.dart
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:ziesocial/model/post_model.dart';
 import 'package:ziesocial/view/edit_post_view.dart';
@@ -28,13 +29,6 @@ class _PostCardState extends State<PostCard>
   late AnimationController _animController;
   late Animation<double> _scaleAnimation;
 
-  // Design tokens sesuai konfigurasi Tailwind pada HTML
-  static const Color _onSurface = Color(0xFF1C1B1B);
-  static const Color _secondary = Color(0xFF5E5D6C);
-  static const Color _primary = Color(0xFF4D3BCE);
-  static const Color _error = Color(0xFFBA1A1A);
-  static const Color _surfaceContainer = Color(0xFFF0EDED);
-  static const Color _surfaceContainerLowest = Color(0xFFFFFFFF);
 
   @override
   void initState() {
@@ -203,7 +197,7 @@ class _PostCardState extends State<PostCard>
 
     return Container(
       decoration: BoxDecoration(
-        color: _surfaceContainerLowest,
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -228,7 +222,7 @@ class _PostCardState extends State<PostCard>
                     width: 36,
                     height: 36,
                     decoration: const BoxDecoration(
-                      color: _surfaceContainer,
+                      color: AppColors.surfaceContainer,
                       shape: BoxShape.circle,
                     ),
                     clipBehavior: Clip.antiAlias,
@@ -238,7 +232,7 @@ class _PostCardState extends State<PostCard>
                       errorBuilder: (context, error, stackTrace) => const Icon(
                         Icons.person,
                         size: 20,
-                        color: _secondary,
+                        color: AppColors.secondary,
                       ),
                     ),
                   ),
@@ -262,7 +256,7 @@ class _PostCardState extends State<PostCard>
                                   height: 20 / 15,
                                   letterSpacing: -0.15,
                                   fontWeight: FontWeight.w600,
-                                  color: _onSurface,
+                                  color: AppColors.onSurface,
                                 ),
                               ),
                             ),
@@ -273,7 +267,7 @@ class _PostCardState extends State<PostCard>
                               width: 4,
                               height: 4,
                               decoration: BoxDecoration(
-                                color: _secondary.withValues(alpha: 0.6),
+                                color: AppColors.secondary.withValues(alpha: 0.6),
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -293,8 +287,8 @@ class _PostCardState extends State<PostCard>
                                   letterSpacing: 0.22,
                                   fontWeight: FontWeight.w500,
                                   color: widget.post.isAuthorFollowed
-                                      ? _secondary
-                                      : _primary,
+                                      ? AppColors.secondary
+                                      : AppColors.primary,
                                 ),
                               ),
                             ),
@@ -314,7 +308,7 @@ class _PostCardState extends State<PostCard>
                               height: 14 / 11,
                               letterSpacing: 0.22,
                               fontWeight: FontWeight.w400,
-                              color: _secondary,
+                              color: AppColors.secondary,
                             ),
                           ),
                         ),
@@ -332,7 +326,7 @@ class _PostCardState extends State<PostCard>
                       icon: const Icon(
                         Icons.more_horiz,
                         size: 20,
-                        color: _secondary,
+                        color: AppColors.secondary,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -358,7 +352,7 @@ class _PostCardState extends State<PostCard>
                               Icon(
                                 Icons.edit_outlined,
                                 size: 20,
-                                color: _onSurface,
+                                color: AppColors.onSurface,
                               ),
                               SizedBox(width: 10),
                               Text(
@@ -376,14 +370,14 @@ class _PostCardState extends State<PostCard>
                               Icon(
                                 Icons.delete_outline,
                                 size: 20,
-                                color: _error,
+                                color: AppColors.error,
                               ),
                               SizedBox(width: 10),
                               Text(
                                 'Hapus Postingan',
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: _error,
+                                  color: AppColors.error,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -400,7 +394,7 @@ class _PostCardState extends State<PostCard>
                     child: Icon(
                       Icons.more_horiz,
                       size: 20,
-                      color: _secondary,
+                      color: AppColors.secondary,
                     ),
                   ),
               ],
@@ -413,7 +407,7 @@ class _PostCardState extends State<PostCard>
             child: AspectRatio(
               aspectRatio: 4 / 5,
               child: Container(
-                color: _surfaceContainer,
+                color: AppColors.surfaceContainer,
                 child: Stack(
                   alignment: Alignment.center,
                   fit: StackFit.expand,
@@ -425,12 +419,12 @@ class _PostCardState extends State<PostCard>
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
-                          color: _surfaceContainer,
+                          color: AppColors.surfaceContainer,
                           alignment: Alignment.center,
                           child: const Icon(
                             Icons.broken_image_outlined,
                             size: 48,
-                            color: _secondary,
+                            color: AppColors.secondary,
                           ),
                         );
                       },
@@ -469,7 +463,7 @@ class _PostCardState extends State<PostCard>
                             ? Icons.favorite
                             : Icons.favorite_border,
                         size: 24,
-                        color: widget.post.isLiked ? _error : _onSurface,
+                        color: widget.post.isLiked ? AppColors.error : AppColors.onSurface,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -480,7 +474,7 @@ class _PostCardState extends State<PostCard>
                       child: const Icon(
                         Icons.chat_bubble_outline,
                         size: 24,
-                        color: _onSurface,
+                        color: AppColors.onSurface,
                       ),
                     ),
                   ],
@@ -497,7 +491,7 @@ class _PostCardState extends State<PostCard>
                       height: 20 / 15,
                       letterSpacing: -0.15,
                       fontWeight: FontWeight.w600,
-                      color: _onSurface,
+                      color: AppColors.onSurface,
                     ),
                   ),
                 ),
@@ -511,7 +505,7 @@ class _PostCardState extends State<PostCard>
                         fontSize: 14,
                         height: 1.375,
                         fontWeight: FontWeight.w400,
-                        color: _onSurface,
+                        color: AppColors.onSurface,
                       ),
                       children: [
                         TextSpan(
@@ -521,7 +515,7 @@ class _PostCardState extends State<PostCard>
                             height: 20 / 15,
                             letterSpacing: -0.15,
                             fontWeight: FontWeight.w600,
-                            color: _onSurface,
+                            color: AppColors.onSurface,
                           ),
                         ),
                         TextSpan(text: widget.post.caption),
@@ -543,7 +537,7 @@ class _PostCardState extends State<PostCard>
                       fontSize: 13,
                       height: 18 / 13,
                       fontWeight: FontWeight.w400,
-                      color: _secondary,
+                      color: AppColors.secondary,
                     ),
                   ),
                 ),
@@ -557,7 +551,7 @@ class _PostCardState extends State<PostCard>
                     height: 14 / 11,
                     letterSpacing: 0.55,
                     fontWeight: FontWeight.w400,
-                    color: _secondary,
+                    color: AppColors.secondary,
                   ),
                 ),
               ],

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:ziesocial/core/constants.dart';
 import 'package:ziesocial/view/chat_room_view.dart';
 import 'package:ziesocial/view/edit_profile_view.dart';
@@ -202,15 +203,16 @@ class _ProfileViewState extends State<ProfileView> {
                                     ),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: displayUser.isFollowed
-                                          ? const Color(0xFFF3F4F6)
-                                          : const Color(0xFF4F46E5),
+                                          ? AppColors.surfaceContainerLow
+                                          : AppColors.primary,
                                       foregroundColor: displayUser.isFollowed
-                                          ? const Color(0xFF1F2937)
-                                          : Colors.white,
+                                          ? AppColors.onSurface
+                                          : AppColors.onPrimary,
                                       elevation: 0,
                                       side: displayUser.isFollowed
                                           ? const BorderSide(
-                                              color: Color(0xFFD1D5DB),
+                                              color: AppColors
+                                                  .surfaceContainerHighest,
                                             )
                                           : BorderSide.none,
                                       shape: RoundedRectangleBorder(
@@ -255,9 +257,9 @@ class _ProfileViewState extends State<ProfileView> {
                                       ),
                                     ),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: const Color(0xFF4F46E5),
+                                      foregroundColor: AppColors.primary,
                                       side: const BorderSide(
-                                        color: Color(0xFF4F46E5),
+                                        color: AppColors.primary,
                                       ),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(10),
@@ -291,9 +293,9 @@ class _ProfileViewState extends State<ProfileView> {
                                 ),
                               ),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF4F46E5),
+                                foregroundColor: AppColors.primary,
                                 side: const BorderSide(
-                                  color: Color(0xFF4F46E5),
+                                  color: AppColors.primary,
                                 ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
@@ -314,8 +316,8 @@ class _ProfileViewState extends State<ProfileView> {
                           icon: Icon(
                             Icons.grid_on_rounded,
                             color: _isGridView
-                                ? const Color(0xFF4F46E5)
-                                : const Color(0xFF9CA3AF),
+                                ? AppColors.primary
+                                : AppColors.secondary,
                           ),
                           onPressed: () => setState(() => _isGridView = true),
                         ),
@@ -325,8 +327,8 @@ class _ProfileViewState extends State<ProfileView> {
                           icon: Icon(
                             Icons.view_agenda_outlined,
                             color: !_isGridView
-                                ? const Color(0xFF4F46E5)
-                                : const Color(0xFF9CA3AF),
+                                ? AppColors.primary
+                                : AppColors.secondary,
                           ),
                           onPressed: () => setState(() => _isGridView = false),
                         ),

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -38,18 +39,6 @@ class _RegisterViewState extends State<RegisterView> {
   bool _isPasswordFocused = false;
   bool _isConfirmPasswordFocused = false;
 
-  // Design System ZieSocial
-  static const Color _surface = Color(0xFFFCF9F8);
-  static const Color _surfaceContainerLow = Color(0xFFF6F3F2);
-  static const Color _surfaceContainer = Color(0xFFF0EDED);
-  static const Color _primary = Color(0xFF4D3BCE);
-  static const Color _primaryContainer = Color(0xFF6657E8);
-  static const Color _primaryFixed = Color(0xFFE4DFFF);
-  static const Color _onPrimary = Color(0xFFFFFFFF);
-  static const Color _onSurface = Color(0xFF1C1B1B);
-  static const Color _secondary = Color(0xFF5E5D6C);
-  static const Color _error = Color(0xFFBA1A1A);
-  static const Color _success = Color(0xFF006245);
 
   @override
   void initState() {
@@ -115,7 +104,7 @@ class _RegisterViewState extends State<RegisterView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? _error : _success,
+        backgroundColor: isError ? AppColors.error : AppColors.successDeep,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -230,7 +219,7 @@ class _RegisterViewState extends State<RegisterView> {
     final isLoading = context.watch<RegisterViewModel>().isLoading;
 
     return Scaffold(
-      backgroundColor: _surface,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -267,7 +256,7 @@ class _RegisterViewState extends State<RegisterView> {
                                       child: Icon(
                                         Icons.arrow_back_rounded,
                                         size: 24,
-                                        color: _onSurface,
+                                        color: AppColors.onSurface,
                                       ),
                                     ),
                                   ),
@@ -285,7 +274,7 @@ class _RegisterViewState extends State<RegisterView> {
                                 height: 1.2,
                                 letterSpacing: -0.5,
                                 fontWeight: FontWeight.w700,
-                                color: _onSurface,
+                                color: AppColors.onSurface,
                               ),
                             ),
                             const Gap(6),
@@ -299,7 +288,7 @@ class _RegisterViewState extends State<RegisterView> {
                                     fontSize: 14,
                                     height: 1.4,
                                     fontWeight: FontWeight.w400,
-                                    color: _secondary,
+                                    color: AppColors.secondary,
                                   ),
                                 ),
                                 InkWell(
@@ -316,7 +305,7 @@ class _RegisterViewState extends State<RegisterView> {
                                         fontSize: 14,
                                         height: 1.4,
                                         fontWeight: FontWeight.w600,
-                                        color: _primary,
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                   ),
@@ -343,12 +332,12 @@ class _RegisterViewState extends State<RegisterView> {
                                         width: 56,
                                         height: 56,
                                         decoration: BoxDecoration(
-                                          color: _surfaceContainerLow,
+                                          color: AppColors.surfaceContainerLow,
                                           shape: BoxShape.circle,
                                           border: Border.all(
                                             color: _selectedAvatar != null
-                                                ? _primary
-                                                : _primaryFixed,
+                                                ? AppColors.primary
+                                                : AppColors.primaryFixed,
                                             width: 1.5,
                                           ),
                                         ),
@@ -361,7 +350,7 @@ class _RegisterViewState extends State<RegisterView> {
                                             : const Icon(
                                                 Icons.add_a_photo_outlined,
                                                 size: 22,
-                                                color: _secondary,
+                                                color: AppColors.secondary,
                                               ),
                                       ),
                                     ),
@@ -396,7 +385,7 @@ class _RegisterViewState extends State<RegisterView> {
                                                     fontSize: 14,
                                                     height: 1.35,
                                                     fontWeight: FontWeight.w600,
-                                                    color: _onSurface,
+                                                    color: AppColors.onSurface,
                                                   ),
                                                 ),
                                               ),
@@ -422,7 +411,7 @@ class _RegisterViewState extends State<RegisterView> {
                                                       height: 1.35,
                                                       fontWeight:
                                                           FontWeight.w600,
-                                                      color: _error,
+                                                      color: AppColors.error,
                                                     ),
                                                   ),
                                                 ),
@@ -436,7 +425,7 @@ class _RegisterViewState extends State<RegisterView> {
                                             fontSize: 12,
                                             height: 1.35,
                                             fontWeight: FontWeight.w400,
-                                            color: _secondary,
+                                            color: AppColors.secondary,
                                           ),
                                         ),
                                       ],
@@ -518,7 +507,7 @@ class _RegisterViewState extends State<RegisterView> {
                                                 ? Icons.visibility_outlined
                                                 : Icons.visibility_off_outlined,
                                             size: 20,
-                                            color: _secondary,
+                                            color: AppColors.secondary,
                                           ),
                                         ),
                                       ),
@@ -560,7 +549,7 @@ class _RegisterViewState extends State<RegisterView> {
                                                 ? Icons.visibility_outlined
                                                 : Icons.visibility_off_outlined,
                                             size: 20,
-                                            color: _secondary,
+                                            color: AppColors.secondary,
                                           ),
                                         ),
                                       ),
@@ -579,9 +568,9 @@ class _RegisterViewState extends State<RegisterView> {
                               child: ElevatedButton(
                                 onPressed: isLoading ? null : _register,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: _primaryContainer,
-                                  foregroundColor: _onPrimary,
-                                  disabledBackgroundColor: _primaryContainer
+                                  backgroundColor: AppColors.primaryContainer,
+                                  foregroundColor: AppColors.onPrimary,
+                                  disabledBackgroundColor: AppColors.primaryContainer
                                       .withValues(alpha: 0.7),
                                   elevation: 0,
                                   shape: const StadiumBorder(),
@@ -592,7 +581,7 @@ class _RegisterViewState extends State<RegisterView> {
                                         height: 20,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: _onPrimary,
+                                          color: AppColors.onPrimary,
                                         ),
                                       )
                                     : const Text(
@@ -601,7 +590,7 @@ class _RegisterViewState extends State<RegisterView> {
                                           fontSize: 16,
                                           height: 1.3,
                                           fontWeight: FontWeight.w600,
-                                          color: _onPrimary,
+                                          color: AppColors.onPrimary,
                                         ),
                                       ),
                               ),
@@ -616,7 +605,7 @@ class _RegisterViewState extends State<RegisterView> {
                                   fontSize: 12,
                                   height: 1.5,
                                   fontWeight: FontWeight.w400,
-                                  color: _secondary,
+                                  color: AppColors.secondary,
                                 ),
                                 children: [
                                   TextSpan(
@@ -627,9 +616,9 @@ class _RegisterViewState extends State<RegisterView> {
                                     text: 'Terms of Service',
                                     style: TextStyle(
                                       decoration: TextDecoration.underline,
-                                      decorationColor: _secondary,
+                                      decorationColor: AppColors.secondary,
                                       fontWeight: FontWeight.w500,
-                                      color: _onSurface,
+                                      color: AppColors.onSurface,
                                     ),
                                   ),
                                   TextSpan(text: ' and '),
@@ -637,9 +626,9 @@ class _RegisterViewState extends State<RegisterView> {
                                     text: 'Privacy Policy.',
                                     style: TextStyle(
                                       decoration: TextDecoration.underline,
-                                      decorationColor: _secondary,
+                                      decorationColor: AppColors.secondary,
                                       fontWeight: FontWeight.w500,
-                                      color: _onSurface,
+                                      color: AppColors.onSurface,
                                     ),
                                   ),
                                 ],
@@ -697,12 +686,12 @@ class _RegisterInputField extends StatelessWidget {
       padding: EdgeInsets.only(left: 16, right: suffix != null ? 4 : 16),
       decoration: BoxDecoration(
         color: isFocused
-            ? _RegisterViewState._surfaceContainer
-            : _RegisterViewState._surfaceContainerLow,
+            ? AppColors.surfaceContainer
+            : AppColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isFocused
-              ? _RegisterViewState._primary.withValues(alpha: 0.35)
+              ? AppColors.primary.withValues(alpha: 0.35)
               : Colors.transparent,
           width: 1,
         ),
@@ -713,7 +702,7 @@ class _RegisterInputField extends StatelessWidget {
             child: Icon(
               prefixIcon,
               size: 20,
-              color: _RegisterViewState._secondary,
+              color: AppColors.secondary,
             ),
           ),
           const Gap(12),
@@ -730,7 +719,7 @@ class _RegisterInputField extends StatelessWidget {
                 fontSize: 15,
                 height: 1.4,
                 fontWeight: FontWeight.w400,
-                color: _RegisterViewState._onSurface,
+                color: AppColors.onSurface,
               ),
               decoration: InputDecoration(
                 hintText: hintText,
@@ -738,7 +727,7 @@ class _RegisterInputField extends StatelessWidget {
                   fontSize: 15,
                   height: 1.4,
                   fontWeight: FontWeight.w400,
-                  color: _RegisterViewState._secondary,
+                  color: AppColors.secondary,
                 ),
                 border: InputBorder.none,
                 isDense: true,

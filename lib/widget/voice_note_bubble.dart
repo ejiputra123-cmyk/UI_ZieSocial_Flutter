@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:ziesocial/core/voice_note_service.dart';
 
 class VoiceNoteBubble extends StatefulWidget {
@@ -188,18 +189,16 @@ class _VoiceNoteBubbleState extends State<VoiceNoteBubble> {
     final Color buttonBg = widget.isMe
         ? Colors.white.withValues(alpha: 0.22)
         : const Color(0xFFEEF2FF);
-    final Color iconColor = widget.isMe
-        ? Colors.white
-        : const Color(0xFF4D3BCE);
+    final Color iconColor = widget.isMe ? Colors.white : AppColors.primary;
     final Color primaryTextColor = widget.isMe
         ? Colors.white
         : const Color(0xFF1F2937);
     final Color secondaryTextColor = widget.isMe
         ? Colors.white.withValues(alpha: 0.85)
-        : const Color(0xFF5E5D6C);
+        : AppColors.secondary;
     final Color activeTrackColor = widget.isMe
         ? Colors.white
-        : const Color(0xFF4D3BCE);
+        : AppColors.primary;
     final Color inactiveTrackColor = widget.isMe
         ? Colors.white.withValues(alpha: 0.35)
         : const Color(0xFFD1D5DB);

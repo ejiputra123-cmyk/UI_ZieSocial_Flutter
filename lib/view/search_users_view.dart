@@ -1,6 +1,7 @@
 // ziesocial/flutter/ziesocial/lib/view/search_users_view.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
 import 'package:ziesocial/core/constants.dart';
@@ -22,13 +23,6 @@ class _SearchUsersViewState extends State<SearchUsersView> {
   Timer? _debounce;
   final Set<int> _pendingFollowIds = {};
 
-  static const Color _primary = Color(0xFF4D3BCE);
-  static const Color _primaryContainer = Color(0xFF6657E8);
-  static const Color _onSurface = Color(0xFF1C1B1B);
-  static const Color _secondary = Color(0xFF5E5D6C);
-  static const Color _surfaceContainerLow = Color(0xFFF6F3F2);
-  static const Color _surfaceVariant = Color(0xFFE5E2E1);
-  static const Color _error = Color(0xFFBA1A1A);
 
   @override
   void initState() {
@@ -105,14 +99,14 @@ class _SearchUsersViewState extends State<SearchUsersView> {
             },
             decoration: InputDecoration(
               hintText: 'Cari nama atau username...',
-              hintStyle: const TextStyle(color: _secondary, fontSize: 14),
-              prefixIcon: const Icon(Icons.search, color: _secondary),
+              hintStyle: const TextStyle(color: AppColors.secondary, fontSize: 14),
+              prefixIcon: const Icon(Icons.search, color: AppColors.secondary),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
                       icon: const Icon(
                         Icons.clear,
                         size: 18,
-                        color: _secondary,
+                        color: AppColors.secondary,
                       ),
                       onPressed: () {
                         _debounce?.cancel();
@@ -123,7 +117,7 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                     )
                   : null,
               filled: true,
-              fillColor: _surfaceContainerLow,
+              fillColor: AppColors.surfaceContainerLow,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -135,14 +129,14 @@ class _SearchUsersViewState extends State<SearchUsersView> {
         if (profileVM.isLoadingUsers && users.isNotEmpty)
           const LinearProgressIndicator(
             minHeight: 2,
-            color: _primaryContainer,
-            backgroundColor: _surfaceVariant,
+            color: AppColors.primaryContainer,
+            backgroundColor: AppColors.surfaceContainerHighest,
           )
         else
-          const Divider(height: 1, color: _surfaceVariant),
+          const Divider(height: 1, color: AppColors.surfaceContainerHighest),
         Expanded(
           child: profileVM.isLoadingUsers && users.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: _primary))
+              ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
               : errorMessage != null
               ? Center(
                   child: Padding(
@@ -153,14 +147,14 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                         const Icon(
                           Icons.error_outline,
                           size: 40,
-                          color: _error,
+                          color: AppColors.error,
                         ),
                         const Gap(10),
                         Text(
                           errorMessage,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: _secondary,
+                            color: AppColors.secondary,
                             fontSize: 13,
                           ),
                         ),
@@ -168,7 +162,7 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                         ElevatedButton(
                           onPressed: () => _loadUsers(_searchController.text),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _primaryContainer,
+                            backgroundColor: AppColors.primaryContainer,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
@@ -188,11 +182,11 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                         ? 'Belum ada pengguna lain.'
                         : 'Tidak ada pengguna ditemukan untuk "${_searchController.text.trim()}".',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: _secondary),
+                    style: const TextStyle(color: AppColors.secondary),
                   ),
                 )
               : RefreshIndicator(
-                  color: _primary,
+                  color: AppColors.primary,
                   onRefresh: () => _loadUsers(_searchController.text),
                   child: ListView.separated(
                     controller: _scrollController,
@@ -200,7 +194,7 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                     itemCount:
                         users.length + (profileVM.isLoadingMoreUsers ? 1 : 0),
                     separatorBuilder: (_, _) =>
-                        const Divider(height: 1, color: _surfaceContainerLow),
+                        const Divider(height: 1, color: AppColors.surfaceContainerLow),
                     itemBuilder: (context, index) {
                       if (index >= users.length) {
                         return const Padding(
@@ -211,7 +205,7 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                               height: 22,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: _primary,
+                                color: AppColors.primary,
                               ),
                             ),
                           ),
@@ -238,7 +232,7 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                         },
                         leading: CircleAvatar(
                           radius: 24,
-                          backgroundColor: _surfaceContainerLow,
+                          backgroundColor: AppColors.surfaceContainerLow,
                           backgroundImage: NetworkImage(
                             ApiConstants.getImageUrl(item.avatar),
                           ),
@@ -248,7 +242,7 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
-                            color: _onSurface,
+                            color: AppColors.onSurface,
                           ),
                         ),
                         subtitle: Column(
@@ -258,7 +252,7 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                               '@${item.username}',
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: _secondary,
+                                color: AppColors.secondary,
                               ),
                             ),
                             const Gap(2),
@@ -266,7 +260,7 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                               '${item.followersCount} Followers',
                               style: const TextStyle(
                                 fontSize: 11,
-                                color: _secondary,
+                                color: AppColors.secondary,
                               ),
                             ),
                           ],
@@ -311,14 +305,14 @@ class _SearchUsersViewState extends State<SearchUsersView> {
                                   },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: item.isFollowed
-                                  ? _surfaceContainerLow
-                                  : _primaryContainer,
+                                  ? AppColors.surfaceContainerLow
+                                  : AppColors.primaryContainer,
                               foregroundColor: item.isFollowed
-                                  ? _onSurface
+                                  ? AppColors.onSurface
                                   : Colors.white,
                               elevation: 0,
                               side: item.isFollowed
-                                  ? const BorderSide(color: _surfaceVariant)
+                                  ? const BorderSide(color: AppColors.surfaceContainerHighest)
                                   : BorderSide.none,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),

@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:ziesocial/core/network.dart';
 import 'package:ziesocial/core/notification_router.dart';
 import 'package:ziesocial/core/notifications_service.dart';
@@ -89,8 +90,8 @@ class MyApp extends StatelessWidget {
       navigatorKey: NotificationRouter.instance.navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        scaffoldBackgroundColor: const Color(0xFFFCF9F8),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4D3BCE)),
+        scaffoldBackgroundColor: AppColors.surface,
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
       ),
       home: const LaunchView(),
     );

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
@@ -30,19 +31,6 @@ class _EditPostViewState extends State<EditPostView> {
   static const int _maxCaptionLength = 500;
   static const int _maxImageBytes = 5 * 1024 * 1024;
 
-  // Design System tokens aligned with HomeView & PostCard
-  static const Color _surface = Color(0xFFFCF9F8);
-  static const Color _surfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color _surfaceContainerLow = Color(0xFFF6F3F2);
-  static const Color _surfaceContainerHighest = Color(0xFFE5E2E1);
-  static const Color _primary = Color(0xFF4D3BCE);
-  static const Color _primaryFixed = Color(0xFFE4DFFF);
-  static const Color _onPrimary = Color(0xFFFFFFFF);
-  static const Color _onSurface = Color(0xFF1C1B1B);
-  static const Color _secondary = Color(0xFF5E5D6C);
-  static const Color _warning = Color(0xFFB45309);
-  static const Color _error = Color(0xFFBA1A1A);
-  static const Color _errorContainer = Color(0xFFFFDAD6);
 
   late final ImagePicker _picker = widget.imagePicker ?? ImagePicker();
   late final String _initialCaption = widget.post.caption.trim();
@@ -173,7 +161,7 @@ class _EditPostViewState extends State<EditPostView> {
 
     final ImageSource? selectedSource = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: _surfaceContainerLowest,
+      backgroundColor: AppColors.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -191,7 +179,7 @@ class _EditPostViewState extends State<EditPostView> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: _surfaceContainerHighest,
+                      color: AppColors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -202,7 +190,7 @@ class _EditPostViewState extends State<EditPostView> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: _onSurface,
+                    color: AppColors.onSurface,
                   ),
                 ),
                 const Gap(8),
@@ -213,12 +201,12 @@ class _EditPostViewState extends State<EditPostView> {
                   ),
                   leading: const Icon(
                     Icons.photo_library_outlined,
-                    color: _primary,
+                    color: AppColors.primary,
                   ),
                   title: const Text(
                     'Pilih dari Galeri',
                     style: TextStyle(
-                      color: _onSurface,
+                      color: AppColors.onSurface,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -232,12 +220,12 @@ class _EditPostViewState extends State<EditPostView> {
                   ),
                   leading: const Icon(
                     Icons.photo_camera_outlined,
-                    color: _primary,
+                    color: AppColors.primary,
                   ),
                   title: const Text(
                     'Ambil dengan Kamera',
                     style: TextStyle(
-                      color: _onSurface,
+                      color: AppColors.onSurface,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -290,7 +278,7 @@ class _EditPostViewState extends State<EditPostView> {
     try {
       final result = await showModalBottomSheet<bool>(
         context: context,
-        backgroundColor: _surfaceContainerLowest,
+        backgroundColor: AppColors.surfaceContainerLowest,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -308,7 +296,7 @@ class _EditPostViewState extends State<EditPostView> {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: _surfaceContainerHighest,
+                        color: AppColors.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -317,7 +305,7 @@ class _EditPostViewState extends State<EditPostView> {
                   const Text(
                     'Buang perubahan?',
                     style: TextStyle(
-                      color: _onSurface,
+                      color: AppColors.onSurface,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -326,7 +314,7 @@ class _EditPostViewState extends State<EditPostView> {
                   const Text(
                     'Perubahan caption atau foto yang kamu buat belum disimpan dan akan hilang.',
                     style: TextStyle(
-                      color: _secondary,
+                      color: AppColors.secondary,
                       fontSize: 14,
                       height: 1.45,
                     ),
@@ -335,8 +323,8 @@ class _EditPostViewState extends State<EditPostView> {
                   FilledButton(
                     onPressed: () => Navigator.of(sheetContext).pop(false),
                     style: FilledButton.styleFrom(
-                      backgroundColor: _primary,
-                      foregroundColor: _onPrimary,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
                       elevation: 0,
@@ -350,9 +338,9 @@ class _EditPostViewState extends State<EditPostView> {
                   OutlinedButton(
                     onPressed: () => Navigator.of(sheetContext).pop(true),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: _error,
+                      foregroundColor: AppColors.error,
                       side: BorderSide(
-                        color: _error.withValues(alpha: 0.35),
+                        color: AppColors.error.withValues(alpha: 0.35),
                       ),
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
@@ -458,11 +446,11 @@ class _EditPostViewState extends State<EditPostView> {
         }
       },
       child: Scaffold(
-        backgroundColor: _surface,
+        backgroundColor: AppColors.surface,
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
-          backgroundColor: _surface,
-          foregroundColor: _onSurface,
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.onSurface,
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
@@ -480,7 +468,7 @@ class _EditPostViewState extends State<EditPostView> {
           title: const Text(
             'Edit Postingan',
             style: TextStyle(
-              color: _onSurface,
+              color: AppColors.onSurface,
               fontSize: 18,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
@@ -492,10 +480,10 @@ class _EditPostViewState extends State<EditPostView> {
               child: FilledButton(
                 onPressed: canSubmit ? _saveChanges : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _primary,
-                  foregroundColor: _onPrimary,
-                  disabledBackgroundColor: _surfaceContainerHighest,
-                  disabledForegroundColor: _secondary,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                  disabledBackgroundColor: AppColors.surfaceContainerHighest,
+                  disabledForegroundColor: AppColors.secondary,
                   minimumSize: const Size(84, 40),
                   tapTargetSize: MaterialTapTargetSize.padded,
                   padding: const EdgeInsets.symmetric(
@@ -511,7 +499,7 @@ class _EditPostViewState extends State<EditPostView> {
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: _secondary,
+                          color: AppColors.secondary,
                         ),
                       )
                     : const Text(
@@ -529,10 +517,10 @@ class _EditPostViewState extends State<EditPostView> {
             child: isSubmitting
                 ? const LinearProgressIndicator(
                     minHeight: 3,
-                    color: _primary,
-                    backgroundColor: _primaryFixed,
+                    color: AppColors.primary,
+                    backgroundColor: AppColors.primaryFixed,
                   )
-                : Container(height: 1, color: _surfaceContainerHighest),
+                : Container(height: 1, color: AppColors.surfaceContainerHighest),
           ),
         ),
         body: SafeArea(
@@ -575,7 +563,7 @@ class _EditPostViewState extends State<EditPostView> {
                   textCapitalization: TextCapitalization.sentences,
                   keyboardType: TextInputType.multiline,
                   style: const TextStyle(
-                    color: _onSurface,
+                    color: AppColors.onSurface,
                     fontSize: 15,
                     height: 1.5,
                   ),
@@ -588,7 +576,7 @@ class _EditPostViewState extends State<EditPostView> {
                     contentPadding: EdgeInsets.zero,
                     hintText: 'Tulis caption untuk postinganmu...',
                     hintStyle: TextStyle(
-                      color: _secondary,
+                      color: AppColors.secondary,
                       fontSize: 15,
                       height: 1.5,
                     ),
@@ -599,11 +587,11 @@ class _EditPostViewState extends State<EditPostView> {
           ),
         ),
         bottomNavigationBar: Material(
-          color: _surfaceContainerLowest,
+          color: AppColors.surfaceContainerLowest,
           child: DecoratedBox(
             decoration: const BoxDecoration(
               border: Border(
-                top: BorderSide(color: _surfaceContainerHighest),
+                top: BorderSide(color: AppColors.surfaceContainerHighest),
               ),
             ),
             child: SafeArea(
@@ -623,7 +611,7 @@ class _EditPostViewState extends State<EditPostView> {
                             ? null
                             : () => _pickImage(ImageSource.gallery),
                         icon: const Icon(Icons.photo_library_outlined),
-                        color: _primary,
+                        color: AppColors.primary,
                         tooltip: 'Galeri',
                       ),
                     ),
@@ -635,7 +623,7 @@ class _EditPostViewState extends State<EditPostView> {
                             ? null
                             : () => _pickImage(ImageSource.camera),
                         icon: const Icon(Icons.photo_camera_outlined),
-                        color: _primary,
+                        color: AppColors.primary,
                         tooltip: 'Kamera',
                       ),
                     ),
@@ -646,7 +634,7 @@ class _EditPostViewState extends State<EditPostView> {
                         child: IconButton(
                           onPressed: isSubmitting ? null : _revertSelectedImage,
                           icon: const Icon(Icons.undo_rounded),
-                          color: _secondary,
+                          color: AppColors.secondary,
                           tooltip: 'Kembalikan foto asli',
                         ),
                       ),
@@ -659,11 +647,11 @@ class _EditPostViewState extends State<EditPostView> {
                           final length = value.text.length;
                           final Color counterColor;
                           if (length > _maxCaptionLength) {
-                            counterColor = _error;
+                            counterColor = AppColors.error;
                           } else if (length > (_maxCaptionLength * 0.85)) {
-                            counterColor = _warning;
+                            counterColor = AppColors.warning;
                           } else {
-                            counterColor = _secondary;
+                            counterColor = AppColors.secondary;
                           }
 
                           return Text(
@@ -714,12 +702,12 @@ class _OriginalPostHeader extends StatelessWidget {
     final avatarFallback = Container(
       width: 40,
       height: 40,
-      color: _EditPostViewState._primaryFixed,
+      color: AppColors.primaryFixed,
       alignment: Alignment.center,
       child: Text(
         _resolveInitial(),
         style: const TextStyle(
-          color: _EditPostViewState._primary,
+          color: AppColors.primary,
           fontWeight: FontWeight.w700,
           fontSize: 15,
         ),
@@ -751,7 +739,7 @@ class _OriginalPostHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: _EditPostViewState._onSurface,
+                  color: AppColors.onSurface,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
@@ -762,7 +750,7 @@ class _OriginalPostHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: _EditPostViewState._secondary,
+                  color: AppColors.secondary,
                   fontSize: 13,
                 ),
               ),
@@ -790,14 +778,14 @@ class _InlineErrorBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
         decoration: BoxDecoration(
-          color: _EditPostViewState._errorContainer,
+          color: AppColors.errorContainer,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
             const Icon(
               Icons.error_outline_rounded,
-              color: _EditPostViewState._error,
+              color: AppColors.error,
               size: 20,
             ),
             const Gap(10),
@@ -805,7 +793,7 @@ class _InlineErrorBanner extends StatelessWidget {
               child: Text(
                 message,
                 style: const TextStyle(
-                  color: _EditPostViewState._error,
+                  color: AppColors.error,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   height: 1.35,
@@ -817,7 +805,7 @@ class _InlineErrorBanner extends StatelessWidget {
               icon: const Icon(
                 Icons.close_rounded,
                 size: 18,
-                color: _EditPostViewState._error,
+                color: AppColors.error,
               ),
               tooltip: 'Tutup pesan',
             ),
@@ -859,11 +847,11 @@ class _EditMediaPreviewStage extends StatelessWidget {
 
     Widget buildFallback({required IconData icon}) {
       return Container(
-        color: _EditPostViewState._surfaceContainerLow,
+        color: AppColors.surfaceContainerLow,
         alignment: Alignment.center,
         child: Icon(
           icon,
-          color: _EditPostViewState._secondary,
+          color: AppColors.secondary,
           size: 40,
         ),
       );
@@ -885,11 +873,11 @@ class _EditMediaPreviewStage extends StatelessWidget {
                 loadingBuilder: (_, child, loadingProgress) {
                   if (loadingProgress == null) return child;
                   return Container(
-                    color: _EditPostViewState._surfaceContainerLow,
+                    color: AppColors.surfaceContainerLow,
                     alignment: Alignment.center,
                     child: const CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: _EditPostViewState._primary,
+                      color: AppColors.primary,
                     ),
                   );
                 },
@@ -935,13 +923,13 @@ class _EditMediaPreviewStage extends StatelessWidget {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: _EditPostViewState._primary,
+                          color: AppColors.primary,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
                           'Foto baru',
                           style: TextStyle(
-                            color: _EditPostViewState._onPrimary,
+                            color: AppColors.onPrimary,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),

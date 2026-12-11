@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:ziesocial/view/home_view.dart';
 import 'package:ziesocial/view/login_view.dart';
@@ -16,12 +17,6 @@ class LaunchView extends StatefulWidget {
 
 class _LaunchViewState extends State<LaunchView>
     with SingleTickerProviderStateMixin {
-  // Design System ZieSocial
-  static const Color _surface = Color(0xFFFCF9F8);
-  static const Color _primary = Color(0xFF4D3BCE);
-  static const Color _primaryContainer = Color(0xFF6657E8);
-  static const Color _onSurface = Color(0xFF1C1B1B);
-  static const Color _secondary = Color(0xFF5E5D6C);
 
   static const Curve _easeOutExpo = Cubic(0.16, 1.0, 0.3, 1.0);
   static const Duration _entranceDuration = Duration(milliseconds: 1100);
@@ -161,7 +156,7 @@ class _LaunchViewState extends State<LaunchView>
             );
 
         return ColoredBox(
-          color: _surface,
+          color: AppColors.surface,
           child: FadeTransition(
             opacity: fade,
             child: SlideTransition(position: slide, child: child),
@@ -182,7 +177,7 @@ class _LaunchViewState extends State<LaunchView>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _surface,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -206,11 +201,11 @@ class _LaunchViewState extends State<LaunchView>
                             gradient: const LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [_primaryContainer, _primary],
+                              colors: [AppColors.primaryContainer, AppColors.primary],
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: _primary.withValues(alpha: 0.18),
+                                color: AppColors.primary.withValues(alpha: 0.18),
                                 blurRadius: 18,
                                 offset: const Offset(0, 8),
                               ),
@@ -247,7 +242,7 @@ class _LaunchViewState extends State<LaunchView>
                             height: 1.2,
                             letterSpacing: -0.6,
                             fontWeight: FontWeight.w700,
-                            color: _onSurface,
+                            color: AppColors.onSurface,
                           ),
                         ),
                       ),
@@ -266,7 +261,7 @@ class _LaunchViewState extends State<LaunchView>
                         fontSize: 14,
                         height: 1.4,
                         fontWeight: FontWeight.w400,
-                        color: _secondary,
+                        color: AppColors.secondary,
                       ),
                     ),
                   ),
@@ -314,7 +309,7 @@ class _ZieMonogramPainter extends CustomPainter {
 
     // Dua titik node sosial di awal & akhir garis "Z"
     final nodePaint = Paint()
-      ..color = const Color(0xFFE4DFFF)
+      ..color = AppColors.primaryFixed
       ..style = PaintingStyle.fill;
 
     final startRadius = (progress * 3.5).clamp(0.0, 1.0) * (size.width * 0.048);

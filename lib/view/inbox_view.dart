@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:ziesocial/view/chat_room_view.dart';
 import 'package:ziesocial/viewmodel/chat_viewmodel.dart';
 import 'package:ziesocial/viewmodel/login_viewmodel.dart';
@@ -58,15 +59,15 @@ class _InboxViewState extends State<InboxView> {
     final chatVM = context.watch<ChatViewModel>();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF1F2937)),
+        iconTheme: const IconThemeData(color: AppColors.onSurface),
         title: const Text(
           'Messages',
           style: TextStyle(
-            color: Color(0xFF1F2937),
+            color: AppColors.onSurface,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
@@ -110,8 +111,10 @@ class _InboxViewState extends State<InboxView> {
                   : ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
                       itemCount: chatVM.inboxList.length,
-                      separatorBuilder: (_, __) =>
-                          const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                      separatorBuilder: (_, __) => const Divider(
+                        height: 1,
+                        color: AppColors.surfaceContainerLow,
+                      ),
                       itemBuilder: (context, index) {
                         final item = chatVM.inboxList[index];
 
@@ -161,8 +164,8 @@ class _InboxViewState extends State<InboxView> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: item.unreadCount > 0
-                                        ? const Color(0xFF1F2937)
-                                        : const Color(0xFF6B7280),
+                                        ? AppColors.onSurface
+                                        : AppColors.secondary,
                                     fontWeight: item.unreadCount > 0
                                         ? FontWeight.bold
                                         : FontWeight.normal,
@@ -174,7 +177,7 @@ class _InboxViewState extends State<InboxView> {
                                 item.lastMessageDate,
                                 style: const TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF9CA3AF),
+                                  color: AppColors.secondary,
                                 ),
                               ),
                             ],
@@ -182,7 +185,7 @@ class _InboxViewState extends State<InboxView> {
                           trailing: item.unreadCount > 0
                               ? CircleAvatar(
                                   radius: 10,
-                                  backgroundColor: const Color(0xFFEF4444),
+                                  backgroundColor: AppColors.error,
                                   child: Text(
                                     item.unreadCount.toString(),
                                     style: const TextStyle(

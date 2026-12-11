@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
 import 'package:ziesocial/view/home_view.dart';
@@ -22,16 +23,6 @@ class _LoginViewState extends State<LoginView> {
   bool _isEmailFocused = false;
   bool _isPasswordFocused = false;
 
-  // Design System ZieSocial
-  static const Color _surface = Color(0xFFFCF9F8);
-  static const Color _surfaceContainerLow = Color(0xFFF6F3F2);
-  static const Color _surfaceContainer = Color(0xFFF0EDED);
-  static const Color _primary = Color(0xFF4D3BCE);
-  static const Color _primaryContainer = Color(0xFF6657E8);
-  static const Color _onPrimary = Color(0xFFFFFFFF);
-  static const Color _onSurface = Color(0xFF1C1B1B);
-  static const Color _secondary = Color(0xFF5E5D6C);
-  static const Color _error = Color(0xFFBA1A1A);
 
   @override
   void initState() {
@@ -67,7 +58,7 @@ class _LoginViewState extends State<LoginView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: _error,
+        backgroundColor: AppColors.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -113,7 +104,7 @@ class _LoginViewState extends State<LoginView> {
     final isLoading = context.watch<LoginViewModel>().isLoading;
 
     return Scaffold(
-      backgroundColor: _surface,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -147,7 +138,7 @@ class _LoginViewState extends State<LoginView> {
                                 height: 1.2,
                                 letterSpacing: -0.5,
                                 fontWeight: FontWeight.w700,
-                                color: _onSurface,
+                                color: AppColors.onSurface,
                               ),
                             ),
                             const Gap(6),
@@ -161,7 +152,7 @@ class _LoginViewState extends State<LoginView> {
                                     fontSize: 14,
                                     height: 1.4,
                                     fontWeight: FontWeight.w400,
-                                    color: _secondary,
+                                    color: AppColors.secondary,
                                   ),
                                 ),
                                 InkWell(
@@ -178,7 +169,7 @@ class _LoginViewState extends State<LoginView> {
                                         fontSize: 14,
                                         height: 1.4,
                                         fontWeight: FontWeight.w600,
-                                        color: _primary,
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                   ),
@@ -239,7 +230,7 @@ class _LoginViewState extends State<LoginView> {
                                                 ? Icons.visibility_outlined
                                                 : Icons.visibility_off_outlined,
                                             size: 20,
-                                            color: _secondary,
+                                            color: AppColors.secondary,
                                           ),
                                         ),
                                       ),
@@ -258,9 +249,9 @@ class _LoginViewState extends State<LoginView> {
                               child: ElevatedButton(
                                 onPressed: isLoading ? null : _login,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: _primaryContainer,
-                                  foregroundColor: _onPrimary,
-                                  disabledBackgroundColor: _primaryContainer
+                                  backgroundColor: AppColors.primaryContainer,
+                                  foregroundColor: AppColors.onPrimary,
+                                  disabledBackgroundColor: AppColors.primaryContainer
                                       .withValues(alpha: 0.7),
                                   elevation: 0,
                                   shape: const StadiumBorder(),
@@ -271,7 +262,7 @@ class _LoginViewState extends State<LoginView> {
                                         height: 20,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: _onPrimary,
+                                          color: AppColors.onPrimary,
                                         ),
                                       )
                                     : const Text(
@@ -280,7 +271,7 @@ class _LoginViewState extends State<LoginView> {
                                           fontSize: 16,
                                           height: 1.3,
                                           fontWeight: FontWeight.w600,
-                                          color: _onPrimary,
+                                          color: AppColors.onPrimary,
                                         ),
                                       ),
                               ),
@@ -344,12 +335,12 @@ class _LoginInputField extends StatelessWidget {
       padding: EdgeInsets.only(left: 16, right: suffix != null ? 4 : 16),
       decoration: BoxDecoration(
         color: isFocused
-            ? _LoginViewState._surfaceContainer
-            : _LoginViewState._surfaceContainerLow,
+            ? AppColors.surfaceContainer
+            : AppColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isFocused
-              ? _LoginViewState._primary.withValues(alpha: 0.35)
+              ? AppColors.primary.withValues(alpha: 0.35)
               : Colors.transparent,
           width: 1,
         ),
@@ -360,7 +351,7 @@ class _LoginInputField extends StatelessWidget {
             child: Icon(
               prefixIcon,
               size: 20,
-              color: _LoginViewState._secondary,
+              color: AppColors.secondary,
             ),
           ),
           const Gap(12),
@@ -377,7 +368,7 @@ class _LoginInputField extends StatelessWidget {
                 fontSize: 15,
                 height: 1.4,
                 fontWeight: FontWeight.w400,
-                color: _LoginViewState._onSurface,
+                color: AppColors.onSurface,
               ),
               decoration: InputDecoration(
                 hintText: hintText,
@@ -385,7 +376,7 @@ class _LoginInputField extends StatelessWidget {
                   fontSize: 15,
                   height: 1.4,
                   fontWeight: FontWeight.w400,
-                  color: _LoginViewState._secondary,
+                  color: AppColors.secondary,
                 ),
                 border: InputBorder.none,
                 isDense: true,
@@ -413,7 +404,7 @@ class _AuthLegalFooter extends StatelessWidget {
           fontSize: 12,
           height: 1.5,
           fontWeight: FontWeight.w400,
-          color: _LoginViewState._secondary,
+          color: AppColors.secondary,
         ),
         children: [
           TextSpan(text: prefixText),
@@ -421,9 +412,9 @@ class _AuthLegalFooter extends StatelessWidget {
             text: 'Terms of Service',
             style: TextStyle(
               decoration: TextDecoration.underline,
-              decorationColor: _LoginViewState._secondary,
+              decorationColor: AppColors.secondary,
               fontWeight: FontWeight.w500,
-              color: _LoginViewState._onSurface,
+              color: AppColors.onSurface,
             ),
           ),
           const TextSpan(text: ' and '),
@@ -431,9 +422,9 @@ class _AuthLegalFooter extends StatelessWidget {
             text: 'Privacy Policy.',
             style: TextStyle(
               decoration: TextDecoration.underline,
-              decorationColor: _LoginViewState._secondary,
+              decorationColor: AppColors.secondary,
               fontWeight: FontWeight.w500,
-              color: _LoginViewState._onSurface,
+              color: AppColors.onSurface,
             ),
           ),
         ],

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
@@ -37,22 +38,6 @@ class _EditProfileViewState extends State<EditProfileView> {
   static const int _maxAvatarBytes = 5 * 1024 * 1024;
   static final RegExp _usernameRegex = RegExp(r'^[a-z0-9._]{3,30}$');
 
-  // Design System tokens aligned with HomeView & PostCard
-  static const Color _surface = Color(0xFFFCF9F8);
-  static const Color _surfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color _surfaceContainerLow = Color(0xFFF6F3F2);
-  static const Color _surfaceContainer = Color(0xFFF0EDED);
-  static const Color _surfaceContainerHighest = Color(0xFFE5E2E1);
-  static const Color _primary = Color(0xFF4D3BCE);
-  static const Color _primaryFixed = Color(0xFFE4DFFF);
-  static const Color _onPrimary = Color(0xFFFFFFFF);
-  static const Color _onSurface = Color(0xFF1C1B1B);
-  static const Color _onSurfaceVariant = Color(0xFF474554);
-  static const Color _secondary = Color(0xFF5E5D6C);
-  static const Color _available = Color(0xFF15803D);
-  static const Color _warning = Color(0xFFB45309);
-  static const Color _error = Color(0xFFBA1A1A);
-  static const Color _errorContainer = Color(0xFFFFDAD6);
 
   late final ImagePicker _picker = widget.imagePicker ?? ImagePicker();
   late final String _initialName = widget.user.name.trim();
@@ -335,7 +320,7 @@ class _EditProfileViewState extends State<EditProfileView> {
 
     final action = await showModalBottomSheet<_AvatarAction>(
       context: context,
-      backgroundColor: _surfaceContainerLowest,
+      backgroundColor: AppColors.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -353,7 +338,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: _surfaceContainerHighest,
+                      color: AppColors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -364,7 +349,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: _onSurface,
+                    color: AppColors.onSurface,
                   ),
                 ),
                 const Gap(8),
@@ -375,12 +360,12 @@ class _EditProfileViewState extends State<EditProfileView> {
                   ),
                   leading: const Icon(
                     Icons.photo_camera_outlined,
-                    color: _primary,
+                    color: AppColors.primary,
                   ),
                   title: const Text(
                     'Ambil Foto',
                     style: TextStyle(
-                      color: _onSurface,
+                      color: AppColors.onSurface,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -393,12 +378,12 @@ class _EditProfileViewState extends State<EditProfileView> {
                   ),
                   leading: const Icon(
                     Icons.photo_library_outlined,
-                    color: _primary,
+                    color: AppColors.primary,
                   ),
                   title: const Text(
                     'Pilih dari Galeri',
                     style: TextStyle(
-                      color: _onSurface,
+                      color: AppColors.onSurface,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -413,12 +398,12 @@ class _EditProfileViewState extends State<EditProfileView> {
                     ),
                     leading: const Icon(
                       Icons.undo_rounded,
-                      color: _onSurface,
+                      color: AppColors.onSurface,
                     ),
                     title: const Text(
                       'Kembalikan Foto Sebelumnya',
                       style: TextStyle(
-                        color: _onSurface,
+                        color: AppColors.onSurface,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -433,12 +418,12 @@ class _EditProfileViewState extends State<EditProfileView> {
                     ),
                     leading: const Icon(
                       Icons.delete_outline,
-                      color: _error,
+                      color: AppColors.error,
                     ),
                     title: const Text(
                       'Hapus Foto Profil',
                       style: TextStyle(
-                        color: _error,
+                        color: AppColors.error,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -502,7 +487,7 @@ class _EditProfileViewState extends State<EditProfileView> {
     try {
       final result = await showModalBottomSheet<bool>(
         context: context,
-        backgroundColor: _surfaceContainerLowest,
+        backgroundColor: AppColors.surfaceContainerLowest,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -520,7 +505,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: _surfaceContainerHighest,
+                        color: AppColors.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -529,7 +514,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                   const Text(
                     'Buang perubahan profil?',
                     style: TextStyle(
-                      color: _onSurface,
+                      color: AppColors.onSurface,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -538,7 +523,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                   const Text(
                     'Perubahan informasi profil atau foto yang kamu buat belum disimpan dan akan hilang.',
                     style: TextStyle(
-                      color: _secondary,
+                      color: AppColors.secondary,
                       fontSize: 14,
                       height: 1.45,
                     ),
@@ -547,8 +532,8 @@ class _EditProfileViewState extends State<EditProfileView> {
                   FilledButton(
                     onPressed: () => Navigator.of(sheetContext).pop(false),
                     style: FilledButton.styleFrom(
-                      backgroundColor: _primary,
-                      foregroundColor: _onPrimary,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
                       elevation: 0,
@@ -562,9 +547,9 @@ class _EditProfileViewState extends State<EditProfileView> {
                   OutlinedButton(
                     onPressed: () => Navigator.of(sheetContext).pop(true),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: _error,
+                      foregroundColor: AppColors.error,
                       side: BorderSide(
-                        color: _error.withValues(alpha: 0.35),
+                        color: AppColors.error.withValues(alpha: 0.35),
                       ),
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
@@ -668,45 +653,45 @@ class _EditProfileViewState extends State<EditProfileView> {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(
-        color: forceErrorBorder ? _error : _surfaceContainerHighest,
+        color: forceErrorBorder ? AppColors.error : AppColors.surfaceContainerHighest,
       ),
     );
     final focusedBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(
-        color: forceErrorBorder ? _error : _primary,
+        color: forceErrorBorder ? AppColors.error : AppColors.primary,
         width: 1.5,
       ),
     );
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: _secondary, fontSize: 14),
+      hintStyle: const TextStyle(color: AppColors.secondary, fontSize: 14),
       helperText: helperText,
       helperMaxLines: 2,
-      helperStyle: const TextStyle(color: _secondary, fontSize: 12),
+      helperStyle: const TextStyle(color: AppColors.secondary, fontSize: 12),
       errorText: errorText,
       errorMaxLines: 2,
-      errorStyle: const TextStyle(color: _error, fontSize: 12),
+      errorStyle: const TextStyle(color: AppColors.error, fontSize: 12),
       prefixText: prefixText,
       prefixStyle: const TextStyle(
-        color: _secondary,
+        color: AppColors.secondary,
         fontSize: 15,
         fontWeight: FontWeight.w500,
       ),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: _surfaceContainerLow,
+      fillColor: AppColors.surfaceContainerLow,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: border,
       enabledBorder: border,
       focusedBorder: focusedBorder,
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _error),
+        borderSide: const BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _error, width: 1.5),
+        borderSide: const BorderSide(color: AppColors.error, width: 1.5),
       ),
     );
   }
@@ -723,7 +708,7 @@ class _EditProfileViewState extends State<EditProfileView> {
             height: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: _primary,
+              color: AppColors.primary,
             ),
           ),
         );
@@ -732,7 +717,7 @@ class _EditProfileViewState extends State<EditProfileView> {
         iconChild = const Icon(
           Icons.check_circle_outline,
           key: ValueKey('username-available'),
-          color: _available,
+          color: AppColors.success,
           size: 20,
         );
         break;
@@ -740,7 +725,7 @@ class _EditProfileViewState extends State<EditProfileView> {
         iconChild = const Icon(
           Icons.cancel_outlined,
           key: ValueKey('username-taken'),
-          color: _error,
+          color: AppColors.error,
           size: 20,
         );
         break;
@@ -767,27 +752,27 @@ class _EditProfileViewState extends State<EditProfileView> {
 
     if (error != null) {
       text = error;
-      color = _error;
+      color = AppColors.error;
       fontWeight = FontWeight.w500;
       keyValue = 'err:$error';
     } else if (_usernameCheckStatus == UsernameCheckStatus.checking) {
       text = 'Memeriksa ketersediaan...';
-      color = _secondary;
+      color = AppColors.secondary;
       fontWeight = FontWeight.w400;
       keyValue = 'checking';
     } else if (_usernameCheckStatus == UsernameCheckStatus.available) {
       text = 'Username tersedia';
-      color = _available;
+      color = AppColors.success;
       fontWeight = FontWeight.w600;
       keyValue = 'available';
     } else if (_usernameCheckStatus == UsernameCheckStatus.error) {
       text = 'Tidak dapat memeriksa saat ini; akan diverifikasi saat menyimpan.';
-      color = _secondary;
+      color = AppColors.secondary;
       fontWeight = FontWeight.w400;
       keyValue = 'net-error';
     } else {
       text = '3–30 karakter: huruf kecil, angka, titik, atau garis bawah';
-      color = _secondary;
+      color = AppColors.secondary;
       fontWeight = FontWeight.w400;
       keyValue = 'idle';
     }
@@ -831,11 +816,11 @@ class _EditProfileViewState extends State<EditProfileView> {
     final bioLength = _bioController.text.trim().length;
     final Color bioCounterColor;
     if (bioLength > _maxBioLength) {
-      bioCounterColor = _error;
+      bioCounterColor = AppColors.error;
     } else if (_maxBioLength - bioLength <= 20) {
-      bioCounterColor = _warning;
+      bioCounterColor = AppColors.warning;
     } else {
-      bioCounterColor = _secondary;
+      bioCounterColor = AppColors.secondary;
     }
 
     return PopScope(
@@ -848,11 +833,11 @@ class _EditProfileViewState extends State<EditProfileView> {
         }
       },
       child: Scaffold(
-        backgroundColor: _surface,
+        backgroundColor: AppColors.surface,
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
-          backgroundColor: _surface,
-          foregroundColor: _onSurface,
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.onSurface,
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
@@ -870,7 +855,7 @@ class _EditProfileViewState extends State<EditProfileView> {
           title: const Text(
             'Edit Profil',
             style: TextStyle(
-              color: _onSurface,
+              color: AppColors.onSurface,
               fontSize: 18,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
@@ -882,10 +867,10 @@ class _EditProfileViewState extends State<EditProfileView> {
               child: FilledButton(
                 onPressed: canSubmit ? _saveProfile : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _primary,
-                  foregroundColor: _onPrimary,
-                  disabledBackgroundColor: _surfaceContainerHighest,
-                  disabledForegroundColor: _secondary,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                  disabledBackgroundColor: AppColors.surfaceContainerHighest,
+                  disabledForegroundColor: AppColors.secondary,
                   minimumSize: const Size(84, 40),
                   tapTargetSize: MaterialTapTargetSize.padded,
                   padding: const EdgeInsets.symmetric(
@@ -901,7 +886,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: _secondary,
+                          color: AppColors.secondary,
                         ),
                       )
                     : const Text(
@@ -919,10 +904,10 @@ class _EditProfileViewState extends State<EditProfileView> {
             child: isUpdating
                 ? const LinearProgressIndicator(
                     minHeight: 3,
-                    color: _primary,
-                    backgroundColor: _primaryFixed,
+                    color: AppColors.primary,
+                    backgroundColor: AppColors.primaryFixed,
                   )
-                : Container(height: 1, color: _surfaceContainerHighest),
+                : Container(height: 1, color: AppColors.surfaceContainerHighest),
           ),
         ),
         body: SafeArea(
@@ -958,7 +943,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                 const Text(
                   'Identitas Publik',
                   style: TextStyle(
-                    color: _onSurfaceVariant,
+                    color: AppColors.onSurfaceVariant,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.2,
@@ -968,9 +953,9 @@ class _EditProfileViewState extends State<EditProfileView> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: _surfaceContainerLowest,
+                    color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: _surfaceContainerHighest),
+                    border: Border.all(color: AppColors.surfaceContainerHighest),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -979,8 +964,8 @@ class _EditProfileViewState extends State<EditProfileView> {
                         label: 'Nama Lengkap',
                         counterText: '$nameLength / $_maxNameLength',
                         counterColor: nameLength > _maxNameLength
-                            ? _error
-                            : _secondary,
+                            ? AppColors.error
+                            : AppColors.secondary,
                       ),
                       const Gap(8),
                       TextField(
@@ -990,7 +975,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                         textInputAction: TextInputAction.next,
                         textCapitalization: TextCapitalization.words,
                         onSubmitted: (_) => _usernameFocusNode.requestFocus(),
-                        style: const TextStyle(color: _onSurface, fontSize: 15),
+                        style: const TextStyle(color: AppColors.onSurface, fontSize: 15),
                         decoration: _fieldDecoration(
                           hintText: 'Masukkan nama lengkap',
                           errorText: _nameError,
@@ -1000,7 +985,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                       const Text(
                         'Username',
                         style: TextStyle(
-                          color: _onSurface,
+                          color: AppColors.onSurface,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1014,7 +999,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                         autocorrect: false,
                         enableSuggestions: false,
                         onSubmitted: (_) => _bioFocusNode.requestFocus(),
-                        style: const TextStyle(color: _onSurface, fontSize: 15),
+                        style: const TextStyle(color: AppColors.onSurface, fontSize: 15),
                         decoration: _fieldDecoration(
                           hintText: 'username',
                           prefixText: '@',
@@ -1040,7 +1025,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                         textCapitalization: TextCapitalization.sentences,
                         keyboardType: TextInputType.multiline,
                         style: const TextStyle(
-                          color: _onSurface,
+                          color: AppColors.onSurface,
                           fontSize: 15,
                           height: 1.45,
                         ),
@@ -1056,7 +1041,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                 const Text(
                   'Informasi Akun',
                   style: TextStyle(
-                    color: _onSurfaceVariant,
+                    color: AppColors.onSurfaceVariant,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.2,
@@ -1069,16 +1054,16 @@ class _EditProfileViewState extends State<EditProfileView> {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: _surfaceContainer,
+                    color: AppColors.surfaceContainer,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: _surfaceContainerHighest),
+                    border: Border.all(color: AppColors.surfaceContainerHighest),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.lock_outline,
                         size: 18,
-                        color: _secondary,
+                        color: AppColors.secondary,
                       ),
                       const Gap(12),
                       Expanded(
@@ -1088,7 +1073,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                             const Text(
                               'Email',
                               style: TextStyle(
-                                color: _secondary,
+                                color: AppColors.secondary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -1099,7 +1084,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                                   ? widget.user.email
                                   : '-',
                               style: const TextStyle(
-                                color: _secondary,
+                                color: AppColors.secondary,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -1108,7 +1093,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                             const Text(
                               'Email tidak dapat diubah di halaman ini',
                               style: TextStyle(
-                                color: _secondary,
+                                color: AppColors.secondary,
                                 fontSize: 11,
                               ),
                             ),
@@ -1162,12 +1147,12 @@ class _AvatarHeroSection extends StatelessWidget {
       key: const ValueKey('avatar-initials'),
       width: 104,
       height: 104,
-      color: _EditProfileViewState._primaryFixed,
+      color: AppColors.primaryFixed,
       alignment: Alignment.center,
       child: Text(
         _initialLetter(),
         style: const TextStyle(
-          color: _EditProfileViewState._primary,
+          color: AppColors.primary,
           fontSize: 34,
           fontWeight: FontWeight.w700,
         ),
@@ -1202,16 +1187,16 @@ class _AvatarHeroSection extends StatelessWidget {
     final Color statusBg;
     if (selectedAvatar != null) {
       statusText = 'Foto baru';
-      statusColor = _EditProfileViewState._primary;
-      statusBg = _EditProfileViewState._primaryFixed;
+      statusColor = AppColors.primary;
+      statusBg = AppColors.primaryFixed;
     } else if (isRemoved) {
       statusText = 'Foto akan dihapus';
-      statusColor = _EditProfileViewState._error;
-      statusBg = _EditProfileViewState._errorContainer;
+      statusColor = AppColors.error;
+      statusBg = AppColors.errorContainer;
     } else {
       statusText = null;
-      statusColor = _EditProfileViewState._secondary;
-      statusBg = _EditProfileViewState._surfaceContainerLow;
+      statusColor = AppColors.secondary;
+      statusBg = AppColors.surfaceContainerLow;
     }
 
     return Column(
@@ -1244,17 +1229,17 @@ class _AvatarHeroSection extends StatelessWidget {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: _EditProfileViewState._primary,
+                      color: AppColors.primary,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: _EditProfileViewState._surface,
+                        color: AppColors.surface,
                         width: 2.5,
                       ),
                     ),
                     child: const Icon(
                       Icons.camera_alt_outlined,
                       size: 16,
-                      color: _EditProfileViewState._onPrimary,
+                      color: AppColors.onPrimary,
                     ),
                   ),
                 ),
@@ -1284,7 +1269,7 @@ class _AvatarHeroSection extends StatelessWidget {
         TextButton(
           onPressed: isBusy ? null : onTap,
           style: TextButton.styleFrom(
-            foregroundColor: _EditProfileViewState._primary,
+            foregroundColor: AppColors.primary,
             minimumSize: const Size(48, 48),
             padding: const EdgeInsets.symmetric(horizontal: 14),
           ),
@@ -1304,7 +1289,7 @@ class _AvatarHeroSection extends StatelessWidget {
               avatarError!,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: _EditProfileViewState._error,
+                color: AppColors.error,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -1335,7 +1320,7 @@ class _FieldLabelRow extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            color: _EditProfileViewState._onSurface,
+            color: AppColors.onSurface,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -1370,14 +1355,14 @@ class _InlineErrorBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
         decoration: BoxDecoration(
-          color: _EditProfileViewState._errorContainer,
+          color: AppColors.errorContainer,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
             const Icon(
               Icons.error_outline_rounded,
-              color: _EditProfileViewState._error,
+              color: AppColors.error,
               size: 20,
             ),
             const Gap(10),
@@ -1385,7 +1370,7 @@ class _InlineErrorBanner extends StatelessWidget {
               child: Text(
                 message,
                 style: const TextStyle(
-                  color: _EditProfileViewState._error,
+                  color: AppColors.error,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   height: 1.35,
@@ -1397,7 +1382,7 @@ class _InlineErrorBanner extends StatelessWidget {
               icon: const Icon(
                 Icons.close_rounded,
                 size: 18,
-                color: _EditProfileViewState._error,
+                color: AppColors.error,
               ),
               tooltip: 'Tutup pesan',
             ),

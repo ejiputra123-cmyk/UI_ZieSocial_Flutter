@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:flutter/rendering.dart';
 import 'package:gap/gap.dart';
 import 'package:path/path.dart' as p;
@@ -31,9 +32,6 @@ class AvatarCropView extends StatefulWidget {
 
 class _AvatarCropViewState extends State<AvatarCropView> {
   static const Color _canvasColor = Color(0xFF141416);
-  static const Color _primary = Color(0xFF4D3BCE);
-  static const Color _errorContainer = Color(0xFFFFDAD6);
-  static const Color _error = Color(0xFFBA1A1A);
   static const int _maxOutputBytes = 5 * 1024 * 1024;
 
   final GlobalKey _cropBoundaryKey = GlobalKey();
@@ -316,14 +314,14 @@ class _AvatarCropViewState extends State<AvatarCropView> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: _errorContainer,
+                          color: AppColors.errorContainer,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           _exportError!,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: _error,
+                            color: AppColors.error,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
@@ -337,9 +335,9 @@ class _AvatarCropViewState extends State<AvatarCropView> {
                       child: FilledButton(
                         onPressed: _isExporting ? null : _exportCroppedImage,
                         style: FilledButton.styleFrom(
-                          backgroundColor: _primary,
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor: _primary.withValues(
+                          disabledBackgroundColor: AppColors.primary.withValues(
                             alpha: 0.7,
                           ),
                           disabledForegroundColor: Colors.white,

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:ziesocial/core/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
@@ -25,19 +26,6 @@ class _CreatePostViewState extends State<CreatePostView> {
   static const int _maxCaptionLength = 500;
   static const int _maxImageBytes = 5 * 1024 * 1024;
 
-  // Design System tokens aligned with HomeView & PostCard
-  static const Color _surface = Color(0xFFFCF9F8);
-  static const Color _surfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color _surfaceContainerLow = Color(0xFFF6F3F2);
-  static const Color _surfaceContainerHighest = Color(0xFFE5E2E1);
-  static const Color _primary = Color(0xFF4D3BCE);
-  static const Color _primaryFixed = Color(0xFFE4DFFF);
-  static const Color _onPrimary = Color(0xFFFFFFFF);
-  static const Color _onSurface = Color(0xFF1C1B1B);
-  static const Color _secondary = Color(0xFF5E5D6C);
-  static const Color _warning = Color(0xFFB45309);
-  static const Color _error = Color(0xFFBA1A1A);
-  static const Color _errorContainer = Color(0xFFFFDAD6);
 
   late final ImagePicker _picker = widget.imagePicker ?? ImagePicker();
   final TextEditingController _captionController = TextEditingController();
@@ -165,7 +153,7 @@ class _CreatePostViewState extends State<CreatePostView> {
 
     final ImageSource? selectedSource = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: _surfaceContainerLowest,
+      backgroundColor: AppColors.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -183,7 +171,7 @@ class _CreatePostViewState extends State<CreatePostView> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: _surfaceContainerHighest,
+                      color: AppColors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -194,7 +182,7 @@ class _CreatePostViewState extends State<CreatePostView> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: _onSurface,
+                    color: AppColors.onSurface,
                   ),
                 ),
                 const Gap(8),
@@ -205,12 +193,12 @@ class _CreatePostViewState extends State<CreatePostView> {
                   ),
                   leading: const Icon(
                     Icons.photo_library_outlined,
-                    color: _primary,
+                    color: AppColors.primary,
                   ),
                   title: const Text(
                     'Pilih dari Galeri',
                     style: TextStyle(
-                      color: _onSurface,
+                      color: AppColors.onSurface,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -224,12 +212,12 @@ class _CreatePostViewState extends State<CreatePostView> {
                   ),
                   leading: const Icon(
                     Icons.photo_camera_outlined,
-                    color: _primary,
+                    color: AppColors.primary,
                   ),
                   title: const Text(
                     'Ambil dengan Kamera',
                     style: TextStyle(
-                      color: _onSurface,
+                      color: AppColors.onSurface,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -284,14 +272,14 @@ class _CreatePostViewState extends State<CreatePostView> {
         context: context,
         builder: (dialogContext) {
           return AlertDialog(
-            backgroundColor: _surfaceContainerLowest,
+            backgroundColor: AppColors.surfaceContainerLowest,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
             title: const Text(
               'Buang draf postingan?',
               style: TextStyle(
-                color: _onSurface,
+                color: AppColors.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
@@ -299,7 +287,7 @@ class _CreatePostViewState extends State<CreatePostView> {
             content: const Text(
               'Foto atau caption yang sudah kamu buat belum diposting dan akan hilang.',
               style: TextStyle(
-                color: _secondary,
+                color: AppColors.secondary,
                 fontSize: 14,
                 height: 1.45,
               ),
@@ -309,7 +297,7 @@ class _CreatePostViewState extends State<CreatePostView> {
                 onPressed: () => Navigator.of(dialogContext).pop(false),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  foregroundColor: _onSurface,
+                  foregroundColor: AppColors.onSurface,
                 ),
                 child: const Text(
                   'Lanjut Edit',
@@ -320,7 +308,7 @@ class _CreatePostViewState extends State<CreatePostView> {
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  foregroundColor: _error,
+                  foregroundColor: AppColors.error,
                 ),
                 child: const Text(
                   'Buang',
@@ -417,11 +405,11 @@ class _CreatePostViewState extends State<CreatePostView> {
         }
       },
       child: Scaffold(
-        backgroundColor: _surface,
+        backgroundColor: AppColors.surface,
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
-          backgroundColor: _surface,
-          foregroundColor: _onSurface,
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.onSurface,
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
@@ -439,7 +427,7 @@ class _CreatePostViewState extends State<CreatePostView> {
           title: const Text(
             'Postingan Baru',
             style: TextStyle(
-              color: _onSurface,
+              color: AppColors.onSurface,
               fontSize: 18,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
@@ -451,10 +439,10 @@ class _CreatePostViewState extends State<CreatePostView> {
               child: FilledButton(
                 onPressed: canSubmit ? _submitPost : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _primary,
-                  foregroundColor: _onPrimary,
-                  disabledBackgroundColor: _surfaceContainerHighest,
-                  disabledForegroundColor: _secondary,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                  disabledBackgroundColor: AppColors.surfaceContainerHighest,
+                  disabledForegroundColor: AppColors.secondary,
                   minimumSize: const Size(84, 40),
                   tapTargetSize: MaterialTapTargetSize.padded,
                   padding: const EdgeInsets.symmetric(
@@ -470,7 +458,7 @@ class _CreatePostViewState extends State<CreatePostView> {
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: _secondary,
+                          color: AppColors.secondary,
                         ),
                       )
                     : const Text(
@@ -488,10 +476,10 @@ class _CreatePostViewState extends State<CreatePostView> {
             child: isLoading
                 ? const LinearProgressIndicator(
                     minHeight: 3,
-                    color: _primary,
-                    backgroundColor: _primaryFixed,
+                    color: AppColors.primary,
+                    backgroundColor: AppColors.primaryFixed,
                   )
-                : Container(height: 1, color: _surfaceContainerHighest),
+                : Container(height: 1, color: AppColors.surfaceContainerHighest),
           ),
         ),
         body: SafeArea(
@@ -547,7 +535,7 @@ class _CreatePostViewState extends State<CreatePostView> {
                   textCapitalization: TextCapitalization.sentences,
                   keyboardType: TextInputType.multiline,
                   style: const TextStyle(
-                    color: _onSurface,
+                    color: AppColors.onSurface,
                     fontSize: 15,
                     height: 1.5,
                   ),
@@ -560,7 +548,7 @@ class _CreatePostViewState extends State<CreatePostView> {
                     contentPadding: EdgeInsets.zero,
                     hintText: 'Tulis caption untuk postinganmu...',
                     hintStyle: TextStyle(
-                      color: _secondary,
+                      color: AppColors.secondary,
                       fontSize: 15,
                       height: 1.5,
                     ),
@@ -571,11 +559,11 @@ class _CreatePostViewState extends State<CreatePostView> {
           ),
         ),
         bottomNavigationBar: Material(
-          color: _surfaceContainerLowest,
+          color: AppColors.surfaceContainerLowest,
           child: DecoratedBox(
             decoration: const BoxDecoration(
               border: Border(
-                top: BorderSide(color: _surfaceContainerHighest),
+                top: BorderSide(color: AppColors.surfaceContainerHighest),
               ),
             ),
             child: SafeArea(
@@ -595,7 +583,7 @@ class _CreatePostViewState extends State<CreatePostView> {
                             ? null
                             : () => _pickImage(ImageSource.gallery),
                         icon: const Icon(Icons.photo_library_outlined),
-                        color: _primary,
+                        color: AppColors.primary,
                         tooltip: 'Galeri',
                       ),
                     ),
@@ -607,7 +595,7 @@ class _CreatePostViewState extends State<CreatePostView> {
                             ? null
                             : () => _pickImage(ImageSource.camera),
                         icon: const Icon(Icons.photo_camera_outlined),
-                        color: _primary,
+                        color: AppColors.primary,
                         tooltip: 'Kamera',
                       ),
                     ),
@@ -620,11 +608,11 @@ class _CreatePostViewState extends State<CreatePostView> {
                           final length = value.text.length;
                           final Color counterColor;
                           if (length > _maxCaptionLength) {
-                            counterColor = _error;
+                            counterColor = AppColors.error;
                           } else if (length > (_maxCaptionLength * 0.85)) {
-                            counterColor = _warning;
+                            counterColor = AppColors.warning;
                           } else {
-                            counterColor = _secondary;
+                            counterColor = AppColors.secondary;
                           }
 
                           return Text(
@@ -679,14 +667,14 @@ class _AuthorHeader extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 20,
-          backgroundColor: _CreatePostViewState._primaryFixed,
+          backgroundColor: AppColors.primaryFixed,
           backgroundImage:
               avatarUrl != null ? NetworkImage(avatarUrl) : null,
           child: avatarUrl == null
               ? Text(
                   _resolveInitials(user),
                   style: const TextStyle(
-                    color: _CreatePostViewState._primary,
+                    color: AppColors.primary,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                   ),
@@ -703,7 +691,7 @@ class _AuthorHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: _CreatePostViewState._onSurface,
+                  color: AppColors.onSurface,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
@@ -715,7 +703,7 @@ class _AuthorHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: _CreatePostViewState._secondary,
+                    color: AppColors.secondary,
                     fontSize: 13,
                   ),
                 ),
@@ -744,14 +732,14 @@ class _InlineErrorBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
         decoration: BoxDecoration(
-          color: _CreatePostViewState._errorContainer,
+          color: AppColors.errorContainer,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
             const Icon(
               Icons.error_outline_rounded,
-              color: _CreatePostViewState._error,
+              color: AppColors.error,
               size: 20,
             ),
             const Gap(10),
@@ -759,7 +747,7 @@ class _InlineErrorBanner extends StatelessWidget {
               child: Text(
                 message,
                 style: const TextStyle(
-                  color: _CreatePostViewState._error,
+                  color: AppColors.error,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   height: 1.35,
@@ -771,7 +759,7 @@ class _InlineErrorBanner extends StatelessWidget {
               icon: const Icon(
                 Icons.close_rounded,
                 size: 18,
-                color: _CreatePostViewState._error,
+                color: AppColors.error,
               ),
               tooltip: 'Tutup pesan',
             ),
@@ -800,10 +788,10 @@ class _MediaEmptyState extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       decoration: BoxDecoration(
-        color: _CreatePostViewState._surfaceContainerLow,
+        color: AppColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: _CreatePostViewState._surfaceContainerHighest,
+          color: AppColors.surfaceContainerHighest,
         ),
       ),
       child: Column(
@@ -813,12 +801,12 @@ class _MediaEmptyState extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: const BoxDecoration(
-              color: _CreatePostViewState._primaryFixed,
+              color: AppColors.primaryFixed,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.add_photo_alternate_outlined,
-              color: _CreatePostViewState._primary,
+              color: AppColors.primary,
               size: 28,
             ),
           ),
@@ -827,7 +815,7 @@ class _MediaEmptyState extends StatelessWidget {
             'Tambahkan Foto',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: _CreatePostViewState._onSurface,
+              color: AppColors.onSurface,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
@@ -837,7 +825,7 @@ class _MediaEmptyState extends StatelessWidget {
             'Format JPG/JPEG • Maks 5MB',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: _CreatePostViewState._secondary,
+              color: AppColors.secondary,
               fontSize: 13,
             ),
           ),
@@ -850,8 +838,8 @@ class _MediaEmptyState extends StatelessWidget {
               FilledButton.icon(
                 onPressed: isBusy ? null : onPickGallery,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _CreatePostViewState._primary,
-                  foregroundColor: _CreatePostViewState._onPrimary,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
                   minimumSize: const Size(0, 48),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
@@ -870,10 +858,10 @@ class _MediaEmptyState extends StatelessWidget {
                 onPressed: isBusy ? null : onPickCamera,
                 style: OutlinedButton.styleFrom(
                   backgroundColor:
-                      _CreatePostViewState._surfaceContainerLowest,
-                  foregroundColor: _CreatePostViewState._onSurface,
+                      AppColors.surfaceContainerLowest,
+                  foregroundColor: AppColors.onSurface,
                   side: const BorderSide(
-                    color: _CreatePostViewState._surfaceContainerHighest,
+                    color: AppColors.surfaceContainerHighest,
                   ),
                   minimumSize: const Size(0, 48),
                   padding: const EdgeInsets.symmetric(
@@ -942,11 +930,11 @@ class _MediaPreviewStage extends StatelessWidget {
                       imageFile,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => Container(
-                        color: _CreatePostViewState._surfaceContainerLow,
+                        color: AppColors.surfaceContainerLow,
                         alignment: Alignment.center,
                         child: const Icon(
                           Icons.broken_image_outlined,
-                          color: _CreatePostViewState._secondary,
+                          color: AppColors.secondary,
                           size: 40,
                         ),
                       ),
