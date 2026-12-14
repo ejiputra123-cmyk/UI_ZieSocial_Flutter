@@ -6,9 +6,11 @@ import 'package:ziesocial/core/constants.dart';
 import 'package:ziesocial/core/notification_router.dart';
 import 'package:ziesocial/core/notifications_service.dart';
 import 'package:ziesocial/view/create_post_view.dart';
+import 'package:ziesocial/view/create_reel_view.dart';
 import 'package:ziesocial/view/inbox_view.dart';
 import 'package:ziesocial/view/login_view.dart';
 import 'package:ziesocial/view/profile_view.dart';
+import 'package:ziesocial/view/reels_view.dart';
 import 'package:ziesocial/view/search_users_view.dart';
 import 'package:ziesocial/viewmodel/chat_viewmodel.dart';
 import 'package:ziesocial/viewmodel/login_viewmodel.dart';
@@ -126,6 +128,89 @@ class _HomeViewState extends State<HomeView> {
     }
   }
 
+  Future<void> _openCreateReel() async {
+    final created = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => const CreateReelView()),
+    );
+    if (mounted && created == true) {
+      setState(() => _currentIndex = 2);
+    }
+  }
+
+  void _openCreateOptions() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_library_outlined,
+                  color: AppColors.primary,
+                ),
+                title: const Text(
+                  'Create Post',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text('Bagikan foto dan cerita ke feed'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _openCreatePost();
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.video_collection_outlined,
+                  color: AppColors.primary,
+                ),
+                title: const Text(
+                  'Create Reel',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text('Unggah video pendek hingga 60 detik'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _openCreateReel();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openActivity() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: AppColors.surface,
+          appBar: AppBar(
+            backgroundColor: AppColors.surface,
+            foregroundColor: AppColors.onSurface,
+            elevation: 0,
+            title: const Text(
+              'Activity',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          body: Consumer<PostViewModel>(
+            builder: (_, vm, _) => _buildActivityFeed(vm),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildHeader(String userAvatar) {
     return Container(
       decoration: BoxDecoration(
@@ -194,9 +279,9 @@ class _HomeViewState extends State<HomeView> {
                 // Header Right Actions
                 Row(
                   children: [
-                    // Activity / Notifications Button
+                    // Activity / Notifications Button (Heart Icon)
                     GestureDetector(
-                      onTap: () => setState(() => _currentIndex = 2),
+                      onTap: _openActivity,
                       behavior: HitTestBehavior.opaque,
                       child: SizedBox(
                         width: 44,
@@ -205,7 +290,7 @@ class _HomeViewState extends State<HomeView> {
                           alignment: Alignment.center,
                           children: [
                             const Icon(
-                              Icons.notifications_none_rounded,
+                              Icons.favorite_border_rounded,
                               size: 24,
                               color: AppColors.onSurface,
                             ),
@@ -624,9 +709,12 @@ class _HomeViewState extends State<HomeView> {
     required IconData icon,
     required IconData activeIcon,
     required String label,
+    bool isDark = false,
   }) {
     final isSelected = _currentIndex == index;
-    final color = isSelected ? AppColors.primaryContainer : AppColors.onSurfaceVariant;
+    final color = isDark
+        ? (isSelected ? Colors.white : Colors.white60)
+        : (isSelected ? AppColors.primaryContainer : AppColors.onSurfaceVariant);
 
     return GestureDetector(
       onTap: () => setState(() => _currentIndex = index),
@@ -667,18 +755,20 @@ class _HomeViewState extends State<HomeView> {
     final userAvatar = ApiConstants.getImageUrl(activeUser?.avatar);
     final postViewModel = context.watch<PostViewModel>();
 
+    final isReelsTab = _currentIndex == 2;
+
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: isReelsTab ? Colors.black : AppColors.surface,
       body: Column(
         children: [
-          _buildHeader(userAvatar),
+          if (!isReelsTab) _buildHeader(userAvatar),
           Expanded(
             child: IndexedStack(
               index: _currentIndex,
               children: [
                 _buildHomeFeed(postViewModel),
                 const SearchUsersView(),
-                _buildActivityFeed(postViewModel),
+                ReelsView(isActive: isReelsTab),
                 const ProfileView(),
               ],
             ),
@@ -687,7 +777,9 @@ class _HomeViewState extends State<HomeView> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface.withValues(alpha: 0.94),
+          color: isReelsTab
+              ? const Color(0xFF0E0E10)
+              : AppColors.surface.withValues(alpha: 0.94),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -710,16 +802,18 @@ class _HomeViewState extends State<HomeView> {
                     icon: Icons.home_outlined,
                     activeIcon: Icons.home_rounded,
                     label: 'Home',
+                    isDark: isReelsTab,
                   ),
                   _buildBottomNavItem(
                     index: 1,
                     icon: Icons.explore_outlined,
                     activeIcon: Icons.explore,
                     label: 'Explore',
+                    isDark: isReelsTab,
                   ),
-                  // Create Post Center Button
+                  // Create Post / Reel Center Button
                   GestureDetector(
-                    onTap: _openCreatePost,
+                    onTap: _openCreateOptions,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
                       width: 44,
@@ -745,15 +839,17 @@ class _HomeViewState extends State<HomeView> {
                   ),
                   _buildBottomNavItem(
                     index: 2,
-                    icon: Icons.favorite_border,
-                    activeIcon: Icons.favorite,
-                    label: 'Activity',
+                    icon: Icons.video_collection_outlined,
+                    activeIcon: Icons.video_collection_rounded,
+                    label: 'Reels',
+                    isDark: isReelsTab,
                   ),
                   _buildBottomNavItem(
                     index: 3,
                     icon: Icons.person_outline,
                     activeIcon: Icons.person,
                     label: 'Profile',
+                    isDark: isReelsTab,
                   ),
                 ],
               ),

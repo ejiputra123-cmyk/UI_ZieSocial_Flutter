@@ -13,9 +13,12 @@ import 'package:ziesocial/view/login_view.dart';
 import 'package:ziesocial/viewmodel/chat_viewmodel.dart';
 import 'package:ziesocial/viewmodel/comment_viewmodel.dart';
 import 'package:ziesocial/viewmodel/create_post_viewmodel.dart';
+import 'package:ziesocial/viewmodel/create_reel_viewmodel.dart';
 import 'package:ziesocial/viewmodel/login_viewmodel.dart';
 import 'package:ziesocial/viewmodel/post_viewmodel.dart';
 import 'package:ziesocial/viewmodel/profile_viewmodel.dart';
+import 'package:ziesocial/viewmodel/reel_comment_viewmodel.dart';
+import 'package:ziesocial/viewmodel/reel_viewmodel.dart';
 import 'package:ziesocial/viewmodel/register_viewmodel.dart';
 
 Future<void> main() async {
@@ -72,6 +75,9 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => CreatePostViewModel(apiClient)),
         ChangeNotifierProvider(create: (_) => PostViewModel(apiClient)),
         ChangeNotifierProvider(create: (_) => CommentViewModel(apiClient)),
+        ChangeNotifierProvider(create: (_) => ReelViewModel(apiClient)),
+        ChangeNotifierProvider(create: (_) => ReelCommentViewModel(apiClient)),
+        ChangeNotifierProvider(create: (_) => CreateReelViewModel(apiClient)),
         ChangeNotifierProvider.value(value: profileViewModel),
         ChangeNotifierProvider.value(value: chatViewModel),
       ],

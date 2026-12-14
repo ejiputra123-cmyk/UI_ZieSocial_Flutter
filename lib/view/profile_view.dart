@@ -6,9 +6,11 @@ import 'package:ziesocial/core/app_colors.dart';
 import 'package:ziesocial/core/constants.dart';
 import 'package:ziesocial/view/chat_room_view.dart';
 import 'package:ziesocial/view/edit_profile_view.dart';
+import 'package:ziesocial/view/reels_view.dart';
 import 'package:ziesocial/viewmodel/login_viewmodel.dart';
 import 'package:ziesocial/viewmodel/post_viewmodel.dart';
 import 'package:ziesocial/viewmodel/profile_viewmodel.dart';
+import 'package:ziesocial/viewmodel/reel_viewmodel.dart';
 import 'package:ziesocial/widget/post_card.dart';
 
 class ProfileView extends StatefulWidget {
@@ -22,7 +24,8 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
-  bool _isGridView = true;
+  // 0: Grid Post, 1: List Post, 2: Reels Grid
+  int _selectedTab = 0;
 
   bool _isViewingOtherUser(String? loggedInId) {
     if (widget.userId == null || loggedInId == null) return false;
@@ -48,11 +51,17 @@ class _ProfileViewState extends State<ProfileView> {
         targetUserId: widget.userId!,
         viewerId: myId,
       );
+      if (mounted) {
+        await context.read<ReelViewModel>().fetchUserReels(widget.userId!);
+      }
     } else {
       final profileVM = context.read<ProfileViewModel>();
       await profileVM.fetchProfile(myId);
       if (mounted && profileVM.profileUser != null) {
         context.read<LoginViewModel>().updateUser(profileVM.profileUser!);
+      }
+      if (mounted) {
+        await context.read<ReelViewModel>().fetchUserReels(myId);
       }
     }
   }
@@ -308,37 +317,50 @@ class _ProfileViewState extends State<ProfileView> {
                   const Gap(16),
                   const Divider(height: 1, color: Color(0xFFE5E7EB)),
 
-                  // Toggle Tampilan Postingan (Grid / List)
+                  // Toggle Tampilan Postingan (Grid / List / Reels)
                   Row(
                     children: [
                       Expanded(
                         child: IconButton(
                           icon: Icon(
                             Icons.grid_on_rounded,
-                            color: _isGridView
+                            color: _selectedTab == 0
                                 ? AppColors.primary
                                 : AppColors.secondary,
                           ),
-                          onPressed: () => setState(() => _isGridView = true),
+                          onPressed: () => setState(() => _selectedTab = 0),
                         ),
                       ),
                       Expanded(
                         child: IconButton(
                           icon: Icon(
                             Icons.view_agenda_outlined,
-                            color: !_isGridView
+                            color: _selectedTab == 1
                                 ? AppColors.primary
                                 : AppColors.secondary,
                           ),
-                          onPressed: () => setState(() => _isGridView = false),
+                          onPressed: () => setState(() => _selectedTab = 1),
+                        ),
+                      ),
+                      Expanded(
+                        child: IconButton(
+                          icon: Icon(
+                            Icons.video_collection_outlined,
+                            color: _selectedTab == 2
+                                ? AppColors.primary
+                                : AppColors.secondary,
+                          ),
+                          onPressed: () => setState(() => _selectedTab = 2),
                         ),
                       ),
                     ],
                   ),
                   const Divider(height: 1, color: Color(0xFFE5E7EB)),
 
-                  // Daftar Postingan
-                  if (profileVM.isLoading)
+                  // Daftar Postingan / Reels
+                  if (_selectedTab == 2)
+                    _buildProfileReelsGrid(context)
+                  else if (profileVM.isLoading)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 48),
                       child: Center(child: CircularProgressIndicator()),
@@ -367,7 +389,7 @@ class _ProfileViewState extends State<ProfileView> {
                         ),
                       ),
                     )
-                  else if (_isGridView)
+                  else if (_selectedTab == 0)
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -383,7 +405,7 @@ class _ProfileViewState extends State<ProfileView> {
                         final post = userPosts[index];
                         return GestureDetector(
                           onTap: () {
-                            setState(() => _isGridView = false);
+                            setState(() => _selectedTab = 1);
                           },
                           child: Image.network(
                             post.imageUrl,
@@ -441,6 +463,125 @@ class _ProfileViewState extends State<ProfileView> {
     }
 
     return content;
+  }
+
+  Widget _buildProfileReelsGrid(BuildContext context) {
+    final reelVM = context.watch<ReelViewModel>();
+    final userReels = reelVM.userReels;
+
+    if (reelVM.isLoadingUserReels) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (userReels.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
+        child: Center(
+          child: Column(
+            children: [
+              Icon(
+                Icons.video_collection_outlined,
+                size: 52,
+                color: Colors.grey[400],
+              ),
+              const Gap(12),
+              const Text(
+                'Belum ada Reels',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF4B5563),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(2),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: 2,
+        mainAxisSpacing: 2,
+        childAspectRatio: 9 / 16,
+      ),
+      itemCount: userReels.length,
+      itemBuilder: (context, index) {
+        final reel = userReels[index];
+        return GestureDetector(
+          onTap: () async {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ReelsView(
+                  initialReels: userReels,
+                  initialIndex: index,
+                  showBackButton: true,
+                ),
+              ),
+            );
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Container(
+                color: const Color(0xFF18181B),
+                child: reel.thumbnailUrl != null
+                    ? Image.network(
+                        reel.thumbnailUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Center(
+                              child: Icon(
+                                Icons.play_circle_outline_rounded,
+                                color: Colors.white54,
+                                size: 32,
+                              ),
+                            ),
+                      )
+                    : const Center(
+                        child: Icon(
+                          Icons.play_circle_outline_rounded,
+                          color: Colors.white54,
+                          size: 32,
+                        ),
+                      ),
+              ),
+              Positioned(
+                left: 6,
+                bottom: 6,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.play_arrow_rounded,
+                      color: Colors.white,
+                      size: 15,
+                    ),
+                    const Gap(2),
+                    Text(
+                      reel.likesCount.toString(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildStatItem({required String count, required String label}) {

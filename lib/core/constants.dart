@@ -44,6 +44,17 @@ class ApiConstants {
   static String get typing => '$apiBaseUrl/messages/typing.php';
   static String get pusherAuth => '$apiBaseUrl/messages/pusher_auth.php';
 
+  // Endpoint Reels
+  static String get readReels => '$apiBaseUrl/reels/read.php';
+  static String get createReel => '$apiBaseUrl/reels/create.php';
+  static String get deleteReel => '$apiBaseUrl/reels/delete.php';
+  static String get toggleReelLike => '$apiBaseUrl/reels/toggle_like.php';
+  static String get readReelComments => '$apiBaseUrl/reels/comments_read.php';
+  static String get createReelComment =>
+      '$apiBaseUrl/reels/comments_create.php';
+  static String get deleteReelComment =>
+      '$apiBaseUrl/reels/comments_delete.php';
+
   static String? getMediaUrl(String? relativePath) {
     if (relativePath == null) return null;
     final trimmed = relativePath.trim();
