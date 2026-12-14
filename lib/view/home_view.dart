@@ -27,6 +27,7 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   int _currentIndex = 0;
+  bool _hasSyncedNotifications = false;
   final ScrollController _feedScrollController = ScrollController();
 
 
@@ -35,9 +36,22 @@ class _HomeViewState extends State<HomeView> {
     super.initState();
     _feedScrollController.addListener(_onFeedScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initNotificationsOnce();
       _loadPosts();
       NotificationRouter.instance.consumePendingIfReady();
     });
+  }
+
+  void _initNotificationsOnce() {
+    if (_hasSyncedNotifications || !mounted) return;
+    _hasSyncedNotifications = true;
+
+    final user = context.read<LoginViewModel>().user;
+    final userId = user != null ? int.tryParse(user.id) : null;
+    NotificationService.instance.requestNotificationPermission();
+    if (userId != null) {
+      NotificationService.instance.syncTokenToServer(userId);
+    }
   }
 
   @override
@@ -77,11 +91,6 @@ class _HomeViewState extends State<HomeView> {
     final profileVM = context.read<ProfileViewModel>();
     final user = loginVM.user;
     final userId = user != null ? int.tryParse(user.id) : null;
-    if (userId != null) {
-      try {
-        NotificationService.instance.syncTokenToServer(userId);
-      } catch (_) {}
-    }
     await postVM.fetchPosts(currentUserId: userId);
     if (userId != null && mounted) {
       await profileVM.fetchProfile(userId);

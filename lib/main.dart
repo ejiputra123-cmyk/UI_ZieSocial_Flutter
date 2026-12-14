@@ -24,19 +24,19 @@ import 'package:ziesocial/viewmodel/register_viewmodel.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  final apiClient = ApiClient();
+  NotificationService.instance.configureApiClient(apiClient);
+
   try {
     await Firebase.initializeApp();
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     NotificationService.instance.onNotificationTap =
         NotificationRouter.instance.handleRawPayload;
-    // Non-blocking agar launch animation tampil di frame pertama tanpa tertahan izin notifikasi
+    // Non-blocking agar launch animation tampil di frame pertama tanpa tertahan inisialisasi
     unawaited(NotificationService.instance.initialize());
   } catch (e) {
     debugPrint('Firebase Init Error: $e');
   }
-
-  final apiClient = ApiClient();
-  NotificationService.instance.configureApiClient(apiClient);
 
   final loginViewModel = LoginViewModel(
     apiClient,
@@ -51,6 +51,10 @@ Future<void> main() async {
     isHandlingUnauthorized = true;
     unawaited(() async {
       try {
+        await NotificationService.instance.clearTokenFromServer(
+          null,
+          callServer: false,
+        );
         NotificationRouter.instance.clearPending();
         await chatViewModel.disconnectPusher();
         profileViewModel.reset();

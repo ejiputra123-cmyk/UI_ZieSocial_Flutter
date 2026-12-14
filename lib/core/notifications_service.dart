@@ -68,9 +68,12 @@ class NotificationService {
       );
 
   bool _isInitialized = false;
+  Future<void>? _initFuture;
   int? _syncedUserId;
   int? _activeChatTargetId;
   StreamSubscription<String>? _tokenRefreshSub;
+  StreamSubscription<RemoteMessage>? _onMessageSub;
+  StreamSubscription<RemoteMessage>? _onMessageOpenedAppSub;
 
   /// Callback saat user mengetuk notifikasi (menerima payload data Map)
   void Function(Map<String, dynamic> data)? onNotificationTap;
@@ -82,34 +85,23 @@ class NotificationService {
     _activeChatTargetId = targetUserId;
   }
 
-  Future<void> initialize() async {
-    if (_isInitialized) return;
-    _isInitialized = true;
+  Future<void> initialize() {
+    if (_isInitialized) return Future.value();
+    final inFlight = _initFuture;
+    if (inFlight != null) return inFlight;
 
+    final future = _performInitialize();
+    _initFuture = future;
+    return future;
+  }
+
+  Future<void> _performInitialize() async {
     try {
-      // 1. Minta izin notifikasi (aman bila user menolak)
-      final settings = await _messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-      if (settings.authorizationStatus == AuthorizationStatus.denied) {
-        debugPrint('Notification permission denied by user.');
-      }
-
-      // 2. Inisialisasi Flutter Local Notifications (v23 named parameters)
+      // 1. Inisialisasi Flutter Local Notifications (Android only)
       const androidSettings = AndroidInitializationSettings(
         '@mipmap/ic_launcher',
       );
-      const darwinSettings = DarwinInitializationSettings(
-        requestAlertPermission: true,
-        requestBadgePermission: true,
-        requestSoundPermission: true,
-      );
-      const initSettings = InitializationSettings(
-        android: androidSettings,
-        iOS: darwinSettings,
-      );
+      const initSettings = InitializationSettings(android: androidSettings);
 
       await _localNotifications.initialize(
         settings: initSettings,
@@ -126,7 +118,7 @@ class NotificationService {
         },
       );
 
-      // 3. Daftarkan Notification Channels di Android & minta izin Android 13+
+      // 2. Daftarkan Notification Channels di Android (tanpa memblokir dengan dialog izin)
       final androidPlugin = _localNotifications
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
@@ -134,34 +126,49 @@ class NotificationService {
       await androidPlugin?.createNotificationChannel(_messagesChannel);
       await androidPlugin?.createNotificationChannel(_activityChannel);
       await androidPlugin?.createNotificationChannel(_defaultChannel);
-      await androidPlugin?.requestNotificationsPermission();
 
-      // 4. Konfigurasi tampilan notifikasi foreground di iOS
-      await _messaging.setForegroundNotificationPresentationOptions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      // 5. Listener notifikasi saat aplikasi sedang terbuka (Foreground)
-      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      // 3. Listener notifikasi saat aplikasi sedang terbuka (Foreground)
+      await _onMessageSub?.cancel();
+      _onMessageSub = FirebaseMessaging.onMessage.listen((
+        RemoteMessage message,
+      ) {
         _showForegroundNotification(message);
       });
 
-      // 6. Listener saat user mengetuk notifikasi dari kondisi Background
-      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      // 4. Listener saat user mengetuk notifikasi dari kondisi Background
+      await _onMessageOpenedAppSub?.cancel();
+      _onMessageOpenedAppSub = FirebaseMessaging.onMessageOpenedApp.listen((
+        RemoteMessage message,
+      ) {
         if (message.data.isNotEmpty) {
           onNotificationTap?.call(message.data);
         }
       });
 
-      // 7. Cek apakah aplikasi dibuka dari notifikasi saat kondisi Terminated
+      // 5. Cek apakah aplikasi dibuka dari notifikasi saat kondisi Terminated
       final initialMessage = await _messaging.getInitialMessage();
       if (initialMessage != null && initialMessage.data.isNotEmpty) {
         onNotificationTap?.call(initialMessage.data);
       }
+
+      _isInitialized = true;
     } catch (e) {
       debugPrint('NotificationService Initialize Error: $e');
+    } finally {
+      _initFuture = null;
+    }
+  }
+
+  /// Minta runtime permission notifikasi Android 13+ setelah UI siap.
+  Future<void> requestNotificationPermission() async {
+    try {
+      final androidPlugin = _localNotifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      await androidPlugin?.requestNotificationsPermission();
+    } catch (e) {
+      debugPrint('Notification permission request error: $e');
     }
   }
 
@@ -181,9 +188,11 @@ class NotificationService {
 
     if (title == null && body == null) return;
 
-    final channel = parsed.type == NotificationRouteType.chat
-        ? _messagesChannel
-        : _activityChannel;
+    final channel = switch (parsed.type) {
+      NotificationRouteType.chat => _messagesChannel,
+      NotificationRouteType.unknown => _defaultChannel,
+      _ => _activityChannel,
+    };
 
     final notificationDetails = NotificationDetails(
       android: AndroidNotificationDetails(
@@ -194,56 +203,74 @@ class NotificationService {
         priority: Priority.high,
         icon: '@mipmap/ic_launcher',
       ),
-      iOS: const DarwinNotificationDetails(
-        presentAlert: true,
-        presentBadge: true,
-        presentSound: true,
-      ),
     );
 
     final notificationId =
         message.hashCode ^ DateTime.now().millisecondsSinceEpoch;
 
-    await _localNotifications.show(
-      id: notificationId & 0x7FFFFFFF,
-      title: title ?? 'ZieSocial',
-      body: body ?? '',
-      notificationDetails: notificationDetails,
-      payload: message.data.isNotEmpty ? jsonEncode(message.data) : null,
-    );
+    try {
+      await _localNotifications.show(
+        id: notificationId & 0x7FFFFFFF,
+        title: title ?? 'ZieSocial',
+        body: body ?? '',
+        notificationDetails: notificationDetails,
+        payload: message.data.isNotEmpty ? jsonEncode(message.data) : null,
+      );
+    } catch (e) {
+      debugPrint('Foreground Notification Show Error: $e');
+    }
   }
 
   /// Daftarkan perangkat ke FCM dan kirim token terbaru ke backend PHP.
   Future<void> syncTokenToServer(int userId) async {
+    if (Firebase.apps.isEmpty) return;
     _syncedUserId = userId;
     try {
       await _tokenRefreshSub?.cancel();
-      _tokenRefreshSub = _messaging.onRegistered.listen((newToken) {
+      // Backend PHP (FcmHelper.php) mengirim push via FCM HTTP v1 field "token".
+      // ignore: deprecated_member_use
+      _tokenRefreshSub = _messaging.onTokenRefresh.listen((newToken) {
         final activeUserId = _syncedUserId;
         if (activeUserId != null && newToken.isNotEmpty) {
           _sendToken(userId: activeUserId, token: newToken);
         }
       });
-      await _messaging.register();
+      // ignore: deprecated_member_use
+      final token = await _messaging.getToken();
+      if (token != null && token.isNotEmpty && _syncedUserId == userId) {
+        await _sendToken(userId: userId, token: token);
+      }
     } catch (e) {
       debugPrint('FCM Sync Token Error: $e');
     }
   }
 
-  /// Hapus FCM token user di server saat logout agar tidak menerima notifikasi akun lama.
-  Future<void> clearTokenFromServer(int? userId) async {
+  /// Hapus FCM token user di server & cabut token lokal saat logout / 401.
+  Future<void> clearTokenFromServer(
+    int? userId, {
+    bool callServer = true,
+  }) async {
     final targetUserId = userId ?? _syncedUserId;
     _syncedUserId = null;
     _activeChatTargetId = null;
     await _tokenRefreshSub?.cancel();
     _tokenRefreshSub = null;
 
-    if (targetUserId == null) return;
+    if (Firebase.apps.isEmpty) return;
+
+    if (callServer && targetUserId != null) {
+      try {
+        await _sendToken(userId: targetUserId, token: '');
+      } catch (e) {
+        debugPrint('FCM Clear Token Error: $e');
+      }
+    }
 
     try {
-      await _sendToken(userId: targetUserId, token: '');
+      // ignore: deprecated_member_use
+      await _messaging.deleteToken();
     } catch (e) {
-      debugPrint('FCM Clear Token Error: $e');
+      debugPrint('FCM Delete Token Error: $e');
     }
   }
 
