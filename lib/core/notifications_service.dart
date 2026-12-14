@@ -149,6 +149,20 @@ class NotificationService {
       final initialMessage = await _messaging.getInitialMessage();
       if (initialMessage != null && initialMessage.data.isNotEmpty) {
         onNotificationTap?.call(initialMessage.data);
+      } else {
+        final launchDetails = await _localNotifications
+            .getNotificationAppLaunchDetails();
+        if (launchDetails?.didNotificationLaunchApp == true) {
+          final payload = launchDetails?.notificationResponse?.payload;
+          if (payload != null && payload.isNotEmpty) {
+            try {
+              final data = Map<String, dynamic>.from(jsonDecode(payload));
+              onNotificationTap?.call(data);
+            } catch (e) {
+              debugPrint('Launch notification payload parse error: $e');
+            }
+          }
+        }
       }
 
       _isInitialized = true;

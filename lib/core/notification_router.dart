@@ -87,15 +87,21 @@ class NotificationRouter {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
   NotificationPayload? _pendingPayload;
+  bool _isHomeReady = false;
 
   NotificationPayload? get pendingPayload => _pendingPayload;
+  bool get isHomeReady => _isHomeReady;
+
+  void setHomeReady(bool ready) {
+    _isHomeReady = ready;
+  }
 
   void handleRawPayload(Map<String, dynamic> data) {
     final payload = NotificationPayload.fromMap(data);
     if (!payload.isValid) return;
 
     final context = navigatorKey.currentContext;
-    if (context == null || !_isSessionReady(context)) {
+    if (!_isHomeReady || context == null || !_isSessionReady(context)) {
       _pendingPayload = payload;
       return;
     }
@@ -110,12 +116,14 @@ class NotificationRouter {
     if (payload == null) return;
 
     final context = navigatorKey.currentContext;
-    if (context == null || !_isSessionReady(context)) return;
+    if (!_isHomeReady || context == null || !_isSessionReady(context)) return;
 
     _pendingPayload = null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final activeContext = navigatorKey.currentContext;
-      if (activeContext != null && _isSessionReady(activeContext)) {
+      if (_isHomeReady &&
+          activeContext != null &&
+          _isSessionReady(activeContext)) {
         _navigate(activeContext, payload);
       }
     });

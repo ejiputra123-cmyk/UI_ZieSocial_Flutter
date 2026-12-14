@@ -1,5 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:ziesocial/core/network.dart';
 import 'package:ziesocial/core/notification_router.dart';
+import 'package:ziesocial/model/user_model.dart';
+import 'package:ziesocial/viewmodel/login_viewmodel.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -106,7 +111,10 @@ void main() {
   });
 
   group('NotificationRouter pending payload handling', () {
-    setUp(() => NotificationRouter.instance.clearPending());
+    setUp(() {
+      NotificationRouter.instance.setHomeReady(false);
+      NotificationRouter.instance.clearPending();
+    });
 
     test('queues valid payload when navigator/session is not ready', () {
       NotificationRouter.instance.handleRawPayload({
@@ -133,5 +141,119 @@ void main() {
 
       expect(NotificationRouter.instance.pendingPayload, isNull);
     });
+  });
+
+  group('NotificationRouter cold-start home readiness [C-1]', () {
+    setUp(() {
+      NotificationRouter.instance.setHomeReady(false);
+      NotificationRouter.instance.clearPending();
+    });
+
+    tearDown(() {
+      NotificationRouter.instance.setHomeReady(false);
+      NotificationRouter.instance.clearPending();
+    });
+
+    Future<LoginViewModel> pumpAppWithAuthenticatedSession(
+      WidgetTester tester,
+    ) async {
+      final loginViewModel = LoginViewModel(ApiClient());
+      loginViewModel.updateUser(
+        UserModel(
+          id: '1',
+          username: 'tester',
+          email: 'tester@example.com',
+          name: 'Tester',
+          avatar: '',
+          bio: '',
+        ),
+      );
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<LoginViewModel>.value(
+          value: loginViewModel,
+          child: MaterialApp(
+            navigatorKey: NotificationRouter.instance.navigatorKey,
+            home: const Scaffold(body: Text('Launch')),
+          ),
+        ),
+      );
+      return loginViewModel;
+    }
+
+    testWidgets(
+      'holds payload and does not push route while isHomeReady is false even if user session is restored',
+      (tester) async {
+        await pumpAppWithAuthenticatedSession(tester);
+
+        expect(NotificationRouter.instance.isHomeReady, isFalse);
+
+        NotificationRouter.instance.handleRawPayload({
+          'type': 'follow',
+          'follower_id': '42',
+        });
+        await tester.pump();
+
+        expect(NotificationRouter.instance.pendingPayload, isNotNull);
+        expect(
+          NotificationRouter.instance.pendingPayload!.type,
+          NotificationRouteType.follow,
+        );
+        expect(NotificationRouter.instance.pendingPayload!.followerId, 42);
+        expect(
+          NotificationRouter.instance.navigatorKey.currentState!.canPop(),
+          isFalse,
+        );
+      },
+    );
+
+    testWidgets(
+      'consumes pending payload once setHomeReady(true) and consumePendingIfReady() are called',
+      (tester) async {
+        await pumpAppWithAuthenticatedSession(tester);
+
+        NotificationRouter.instance.handleRawPayload({
+          'type': 'new_post',
+          'post_id': '101',
+        });
+        expect(NotificationRouter.instance.pendingPayload, isNotNull);
+
+        NotificationRouter.instance.setHomeReady(true);
+        NotificationRouter.instance.consumePendingIfReady();
+        await tester.pump();
+
+        expect(NotificationRouter.instance.isHomeReady, isTrue);
+        expect(NotificationRouter.instance.pendingPayload, isNull);
+      },
+    );
+
+    testWidgets(
+      'queues payload again after setHomeReady(false) (simulating logout)',
+      (tester) async {
+        await pumpAppWithAuthenticatedSession(tester);
+
+        NotificationRouter.instance.setHomeReady(true);
+        NotificationRouter.instance.setHomeReady(false);
+
+        NotificationRouter.instance.handleRawPayload({
+          'type': 'chat',
+          'sender_id': '77',
+          'sender_name': 'Budi',
+        });
+        await tester.pump();
+
+        expect(NotificationRouter.instance.isHomeReady, isFalse);
+        expect(NotificationRouter.instance.pendingPayload, isNotNull);
+        expect(
+          NotificationRouter.instance.pendingPayload!.type,
+          NotificationRouteType.chat,
+        );
+        expect(NotificationRouter.instance.pendingPayload!.senderId, 77);
+        expect(
+          NotificationRouter.instance.navigatorKey.currentState!.canPop(),
+          isFalse,
+        );
+      },
+    );
   });
 }

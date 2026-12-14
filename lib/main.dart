@@ -55,6 +55,7 @@ Future<void> main() async {
           null,
           callServer: false,
         );
+        NotificationRouter.instance.setHomeReady(false);
         NotificationRouter.instance.clearPending();
         await chatViewModel.disconnectPusher();
         profileViewModel.reset();

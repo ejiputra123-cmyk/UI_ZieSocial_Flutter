@@ -36,8 +36,10 @@ class _HomeViewState extends State<HomeView> {
     super.initState();
     _feedScrollController.addListener(_onFeedScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _initNotificationsOnce();
       _loadPosts();
+      NotificationRouter.instance.setHomeReady(true);
       NotificationRouter.instance.consumePendingIfReady();
     });
   }
@@ -56,6 +58,7 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   void dispose() {
+    NotificationRouter.instance.setHomeReady(false);
     _feedScrollController.removeListener(_onFeedScroll);
     _feedScrollController.dispose();
     super.dispose();
@@ -115,6 +118,7 @@ class _HomeViewState extends State<HomeView> {
     try {
       await NotificationService.instance.clearTokenFromServer(userId);
     } catch (_) {}
+    NotificationRouter.instance.setHomeReady(false);
     NotificationRouter.instance.clearPending();
     chatVM.disconnectPusher();
     profileVM.reset();
